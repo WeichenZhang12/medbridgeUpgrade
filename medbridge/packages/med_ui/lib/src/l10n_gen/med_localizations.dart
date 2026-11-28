@@ -954,6 +954,246 @@ abstract class MedL10n {
   /// In en, this message translates to:
   /// **'Signed out after 15 minutes idle.'**
   String get sessionExpired;
+
+  /// No description provided for @dashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MedBridge for care teams'**
+  String get dashTitle;
+
+  /// No description provided for @dashNotClinician.
+  ///
+  /// In en, this message translates to:
+  /// **'This dashboard is for pharmacists, clinicians and doctors. Patients and caregivers use the MedBridge app.'**
+  String get dashNotClinician;
+
+  /// No description provided for @dashNoPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'No patients yet. A patient links you by sharing an invite code.'**
+  String get dashNoPatients;
+
+  /// No description provided for @dashSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search patients'**
+  String get dashSearch;
+
+  /// No description provided for @dashNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No patients match \"{query}\".'**
+  String dashNoMatch(String query);
+
+  /// No description provided for @dashClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get dashClearSearch;
+
+  /// No description provided for @dashBorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Born {year}'**
+  String dashBorn(int year);
+
+  /// No description provided for @dashOpenQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No open questions} =1{1 open question} other{{n} open questions}}'**
+  String dashOpenQuestions(int n);
+
+  /// No description provided for @dashNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No discharge plan yet.'**
+  String get dashNoPlan;
+
+  /// No description provided for @dashSourceLines.
+  ///
+  /// In en, this message translates to:
+  /// **'From the discharge papers'**
+  String get dashSourceLines;
+
+  /// No description provided for @dashExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'What MedBridge read'**
+  String get dashExtracted;
+
+  /// No description provided for @dashAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies: {list}'**
+  String dashAllergies(String list);
+
+  /// No description provided for @dashNoAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'No allergies recorded'**
+  String get dashNoAllergies;
+
+  /// No description provided for @dashEditItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get dashEditItem;
+
+  /// No description provided for @dashMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get dashMedicine;
+
+  /// No description provided for @dashStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get dashStrength;
+
+  /// No description provided for @dashDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get dashDirections;
+
+  /// No description provided for @dashAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan action'**
+  String get dashAction;
+
+  /// No description provided for @dashOnlyPharmacist.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a pharmacist can verify or edit the plan.'**
+  String get dashOnlyPharmacist;
+
+  /// No description provided for @dashShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys: J next · K previous · V verify'**
+  String get dashShortcuts;
+
+  /// No description provided for @dashNoFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'No flagged scans. Red and amber results appear here.'**
+  String get dashNoFlags;
+
+  /// No description provided for @dashNoQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions yet.'**
+  String get dashNoQuestions;
+
+  /// No description provided for @dashReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Review note'**
+  String get dashReviewNote;
+
+  /// No description provided for @dashReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed: {note}'**
+  String dashReviewed(String note);
+
+  /// No description provided for @dashYourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get dashYourAnswer;
+
+  /// No description provided for @dashScans.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned bottles'**
+  String get dashScans;
+
+  /// No description provided for @dashPatientSaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient saw: {message}'**
+  String dashPatientSaw(String message);
+
+  /// No description provided for @dashAutoQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Added automatically'**
+  String get dashAutoQuestion;
+
+  /// No description provided for @dashSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get dashSaved;
+
+  /// No description provided for @dashAuditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every patient view is logged.'**
+  String get dashAuditNote;
+
+  /// No description provided for @dashLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this. Check your connection and try again.'**
+  String get dashLoadFailed;
+
+  /// No description provided for @dashLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get dashLoading;
+
+  /// No description provided for @dashPlanVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan verified.'**
+  String get dashPlanVerified;
+
+  /// No description provided for @dashSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Try again.'**
+  String get dashSaveFailed;
+
+  /// No description provided for @dashStrengthUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a strength like 25 mg or 0.5 mg.'**
+  String get dashStrengthUnreadable;
+
+  /// No description provided for @dashNameLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'To change the medicine itself, ask the patient to rescan their papers.'**
+  String get dashNameLocked;
+
+  /// No description provided for @dashHoldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold until'**
+  String get dashHoldNote;
+
+  /// No description provided for @dashOpenPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Open patient'**
+  String get dashOpenPatient;
+
+  /// No description provided for @dashLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence read'**
+  String get dashLowConfidence;
+
+  /// No description provided for @dashWriteSomething.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something first.'**
+  String get dashWriteSomething;
 }
 
 class _MedL10nDelegate extends LocalizationsDelegate<MedL10n> {

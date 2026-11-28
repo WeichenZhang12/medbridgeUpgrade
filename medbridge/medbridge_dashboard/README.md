@@ -1,17 +1,36 @@
-# medbridge_dashboard
+# MedBridge dashboard (care teams)
 
-A new Flutter project.
+Flutter web dashboard for pharmacists, clinicians and PCPs (spec F10, step B8).
+Synthetic data only.
 
-## Getting Started
+## What it does
 
-This project is a starting point for a Flutter application.
+| View | Who | What |
+|---|---|---|
+| **Patients** | all clinical roles | Linked patients only, red-first, with red / amber counts shown as icon + text. Search by name. |
+| **Patient → Verify plan** | pharmacist edits; others read | Each discharge-paper source line next to what MedBridge read. Low-confidence items are outlined amber. Pharmacists can edit an item's plan action, strength, directions and hold note, then **Verify** the plan. |
+| **Patient → Summary** | all clinical roles | Plan, scanned bottles with their result, and questions (read-only, plus Answer / Mark reviewed). |
+| **Flagged scans** | all clinical roles | Red and amber results across patients, red first. **Mark reviewed** with a note. |
+| **Questions** | all clinical roles | Every question from linked patients, open first. **Answer** shows up in the patient app. |
 
-A few resources to get you started if this is your first Flutter project:
+- Keys on a patient: **J** / **K** next / previous patient, **V** verify.
+- Row-density toggle and sign-out in the top bar.
+- Signs out after **15 minutes** without a click or key press.
+- Narrow windows get a bottom navigation bar instead of the side rail.
+- The server enforces every rule: role checks, linked patients only, and an audit-log row for each patient view.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+**Why the medicine name can't be edited:** the stored ingredients, RxCUI and drug classes describe the original drug. Renaming it would make reconciliation silently compare against the wrong medicine. To change the medicine itself, the patient rescans their papers. When a pharmacist changes the strength, the stored exact-product code (SCD) is cleared, so later scans are compared on strength and form.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Run
+
+```bash
+tool/dev.sh          # from the repo root: server + patient app + dashboard at http://localhost:8200
+```
+
+Sign in as `pharmacist@medbridge.test` (or `clinician@` / `pcp@`) with code `123456` (development only).
+
+## Test
+
+```bash
+flutter analyze --fatal-infos && flutter test    # 19 tests, fake repository, no server needed
+```

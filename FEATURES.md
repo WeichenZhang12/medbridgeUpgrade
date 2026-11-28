@@ -46,12 +46,15 @@ Test logins and invite codes are in the [README](README.md#test-logins). In deve
 |---|---|
 | Accounts created by an admin only (`dart run bin/admin.dart create-clinician EMAIL ROLE`) | ✅ |
 | See only patients who invited you; every view is audit-logged | ✅ |
-| Pharmacist verifies and edits plans; clinicians and doctors read and answer | ✅ (server API) |
-| **Clinician web dashboard**: patient list (red first), plan verification, flagged scans, questions inbox, doctor summary | ⏳ Server side is ready; screens not built yet |
+| Pharmacist verifies and edits plans; clinicians and doctors read and answer | ✅ |
+| **Clinician web dashboard** at <http://localhost:8200>: patient list (red first, search), plan verification (source lines next to items), flagged scans, questions inbox, doctor summary | ✅ |
+| Pharmacist edits an item's action, strength or directions, then **Verifies** the plan; the patient app shows "Checked by a pharmacist" | ✅ |
+| Keyboard shortcuts J / K / V, compact rows, sign-out after 15 minutes idle | ✅ |
+| Answers show up in the patient app's Questions tab | ✅ |
 
 ## Safety rules (the core)
 
-All built and tested (1,470 automated tests):
+All built and tested (1,470 of the repo's 1,558 automated tests):
 
 - **Reconciliation rules**: Continue · Changed · Stop · New · Hold · Duplicate · Unknown, checked in a fixed order.
 - **Duplicate detection** by drug class, so an old ACE inhibitor bottle next to a new ARB gets flagged (the deck's incident).
@@ -64,4 +67,4 @@ All built and tested (1,470 automated tests):
 
 ## Still to build
 
-Clinician dashboard · phone app (camera, barcode, text recognition, reminders, encrypted storage) · push notifications · Google and phone sign-in · real email delivery · data and evaluation tools · CI and screenshot tests · hosted shared server. Full list in [`docs/progress.md`](docs/progress.md).
+Phone app (camera, barcode, text recognition, reminders, encrypted storage) · push notifications · Google and phone sign-in · real email delivery · data and evaluation tools · CI and screenshot tests · hosted shared server. Full list in [`docs/progress.md`](docs/progress.md).

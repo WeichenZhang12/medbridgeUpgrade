@@ -12,10 +12,26 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  medbridge_client:
+    path: ../medbridge_client
+  med_core:
+    path: ../packages/med_core
+  med_ui:
+    path: ../packages/med_ui
+  serverpod_auth_idp_flutter: 4.1.2
+  serverpod_flutter: 4.1.2
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.4
+  material_ui: ^1.11.0
 
 dev_dependencies:
+  flutter_lints: '>=3.0.0 <7.0.0'
   flutter_test:
     sdk: flutter
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/config.json

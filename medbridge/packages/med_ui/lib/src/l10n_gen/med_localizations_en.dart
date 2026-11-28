@@ -498,4 +498,149 @@ class MedL10nEn extends MedL10n {
 
   @override
   String get sessionExpired => 'Signed out after 15 minutes idle.';
+
+  @override
+  String get dashTitle => 'MedBridge for care teams';
+
+  @override
+  String get dashNotClinician =>
+      'This dashboard is for pharmacists, clinicians and doctors. Patients and caregivers use the MedBridge app.';
+
+  @override
+  String get dashNoPatients =>
+      'No patients yet. A patient links you by sharing an invite code.';
+
+  @override
+  String get dashSearch => 'Search patients';
+
+  @override
+  String dashNoMatch(String query) {
+    return 'No patients match \"$query\".';
+  }
+
+  @override
+  String get dashClearSearch => 'Clear search';
+
+  @override
+  String dashBorn(int year) {
+    return 'Born $year';
+  }
+
+  @override
+  String dashOpenQuestions(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n open questions',
+      one: '1 open question',
+      zero: 'No open questions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashNoPlan => 'No discharge plan yet.';
+
+  @override
+  String get dashSourceLines => 'From the discharge papers';
+
+  @override
+  String get dashExtracted => 'What MedBridge read';
+
+  @override
+  String dashAllergies(String list) {
+    return 'Allergies: $list';
+  }
+
+  @override
+  String get dashNoAllergies => 'No allergies recorded';
+
+  @override
+  String get dashEditItem => 'Edit item';
+
+  @override
+  String get dashMedicine => 'Medicine';
+
+  @override
+  String get dashStrength => 'Strength';
+
+  @override
+  String get dashDirections => 'Directions';
+
+  @override
+  String get dashAction => 'Plan action';
+
+  @override
+  String get dashOnlyPharmacist =>
+      'Only a pharmacist can verify or edit the plan.';
+
+  @override
+  String get dashShortcuts => 'Keys: J next · K previous · V verify';
+
+  @override
+  String get dashNoFlags =>
+      'No flagged scans. Red and amber results appear here.';
+
+  @override
+  String get dashNoQuestions => 'No questions yet.';
+
+  @override
+  String get dashReviewNote => 'Review note';
+
+  @override
+  String dashReviewed(String note) {
+    return 'Reviewed: $note';
+  }
+
+  @override
+  String get dashYourAnswer => 'Your answer';
+
+  @override
+  String get dashScans => 'Scanned bottles';
+
+  @override
+  String dashPatientSaw(String message) {
+    return 'Patient saw: $message';
+  }
+
+  @override
+  String get dashAutoQuestion => 'Added automatically';
+
+  @override
+  String get dashSaved => 'Saved.';
+
+  @override
+  String get dashAuditNote => 'Every patient view is logged.';
+
+  @override
+  String get dashLoadFailed =>
+      'Couldn\'t load this. Check your connection and try again.';
+
+  @override
+  String get dashLoading => 'Loading';
+
+  @override
+  String get dashPlanVerified => 'Plan verified.';
+
+  @override
+  String get dashSaveFailed => 'Couldn\'t save. Try again.';
+
+  @override
+  String get dashStrengthUnreadable => 'Write a strength like 25 mg or 0.5 mg.';
+
+  @override
+  String get dashNameLocked =>
+      'To change the medicine itself, ask the patient to rescan their papers.';
+
+  @override
+  String get dashHoldNote => 'Hold until';
+
+  @override
+  String get dashOpenPatient => 'Open patient';
+
+  @override
+  String get dashLowConfidence => 'Low confidence read';
+
+  @override
+  String get dashWriteSomething => 'Write something first.';
 }

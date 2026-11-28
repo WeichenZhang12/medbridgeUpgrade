@@ -500,4 +500,150 @@ class MedL10nEs extends MedL10n {
 
   @override
   String get sessionExpired => 'Sesión cerrada tras 15 minutos de inactividad.';
+
+  @override
+  String get dashTitle => 'MedBridge para equipos de salud';
+
+  @override
+  String get dashNotClinician =>
+      'Este panel es para farmacéuticos, clínicos y médicos. Pacientes y cuidadores usan la app MedBridge.';
+
+  @override
+  String get dashNoPatients =>
+      'Aún no hay pacientes. Un paciente lo vincula compartiendo un código de invitación.';
+
+  @override
+  String get dashSearch => 'Buscar pacientes';
+
+  @override
+  String dashNoMatch(String query) {
+    return 'Ningún paciente coincide con \"$query\".';
+  }
+
+  @override
+  String get dashClearSearch => 'Borrar búsqueda';
+
+  @override
+  String dashBorn(int year) {
+    return 'Nacido en $year';
+  }
+
+  @override
+  String dashOpenQuestions(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n preguntas abiertas',
+      one: '1 pregunta abierta',
+      zero: 'Sin preguntas abiertas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashNoPlan => 'Aún no hay plan de alta.';
+
+  @override
+  String get dashSourceLines => 'De los papeles del alta';
+
+  @override
+  String get dashExtracted => 'Lo que leyó MedBridge';
+
+  @override
+  String dashAllergies(String list) {
+    return 'Alergias: $list';
+  }
+
+  @override
+  String get dashNoAllergies => 'Sin alergias registradas';
+
+  @override
+  String get dashEditItem => 'Editar elemento';
+
+  @override
+  String get dashMedicine => 'Medicina';
+
+  @override
+  String get dashStrength => 'Concentración';
+
+  @override
+  String get dashDirections => 'Instrucciones';
+
+  @override
+  String get dashAction => 'Acción del plan';
+
+  @override
+  String get dashOnlyPharmacist =>
+      'Solo un farmacéutico puede verificar o editar el plan.';
+
+  @override
+  String get dashShortcuts => 'Teclas: J siguiente · K anterior · V verificar';
+
+  @override
+  String get dashNoFlags =>
+      'No hay escaneos marcados. Los resultados rojos y ámbar aparecen aquí.';
+
+  @override
+  String get dashNoQuestions => 'Aún no hay preguntas.';
+
+  @override
+  String get dashReviewNote => 'Nota de revisión';
+
+  @override
+  String dashReviewed(String note) {
+    return 'Revisado: $note';
+  }
+
+  @override
+  String get dashYourAnswer => 'Su respuesta';
+
+  @override
+  String get dashScans => 'Frascos escaneados';
+
+  @override
+  String dashPatientSaw(String message) {
+    return 'El paciente vio: $message';
+  }
+
+  @override
+  String get dashAutoQuestion => 'Agregada automáticamente';
+
+  @override
+  String get dashSaved => 'Guardado.';
+
+  @override
+  String get dashAuditNote => 'Cada vista de paciente queda registrada.';
+
+  @override
+  String get dashLoadFailed =>
+      'No se pudo cargar. Revise su conexión e intente de nuevo.';
+
+  @override
+  String get dashLoading => 'Cargando';
+
+  @override
+  String get dashPlanVerified => 'Plan verificado.';
+
+  @override
+  String get dashSaveFailed => 'No se pudo guardar. Intente de nuevo.';
+
+  @override
+  String get dashStrengthUnreadable =>
+      'Escriba una concentración como 25 mg o 0.5 mg.';
+
+  @override
+  String get dashNameLocked =>
+      'Para cambiar la medicina, pida al paciente que vuelva a escanear sus papeles.';
+
+  @override
+  String get dashHoldNote => 'Pausar hasta';
+
+  @override
+  String get dashOpenPatient => 'Abrir paciente';
+
+  @override
+  String get dashLowConfidence => 'Lectura de baja confianza';
+
+  @override
+  String get dashWriteSomething => 'Escriba algo primero.';
 }

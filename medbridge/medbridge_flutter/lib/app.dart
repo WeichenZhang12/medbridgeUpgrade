@@ -25,8 +25,11 @@ class MedBridgeApp extends ConsumerWidget {
       supportedLocales: MedL10n.supportedLocales,
       localizationsDelegates: const [
         ...medLocalizationsDelegates,
-        // Serverpod's sign-in widgets still use the framework Material types.
+        // Serverpod's sign-in widgets still use the framework Material types,
+        // so the deprecated framework delegates are still required.
+        // ignore: deprecated_member_use
         legacy.GlobalMaterialLocalizations.delegate,
+        // ignore: deprecated_member_use
         legacy.GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: router,

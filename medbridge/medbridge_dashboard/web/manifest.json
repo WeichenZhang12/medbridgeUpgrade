@@ -1,11 +1,11 @@
 {
-    "name": "medbridge_dashboard",
-    "short_name": "medbridge_dashboard",
+    "name": "MedBridge — care teams",
+    "short_name": "MedBridge",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "MedBridge clinician dashboard (synthetic data only).",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

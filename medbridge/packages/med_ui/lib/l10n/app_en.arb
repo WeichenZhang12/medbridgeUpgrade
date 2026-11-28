@@ -270,5 +270,87 @@
   "verify": "Verify",
   "resolve": "Mark reviewed",
   "density": "Compact rows",
-  "sessionExpired": "Signed out after 15 minutes idle."
+  "sessionExpired": "Signed out after 15 minutes idle.",
+  "dashTitle": "MedBridge for care teams",
+  "dashNotClinician": "This dashboard is for pharmacists, clinicians and doctors. Patients and caregivers use the MedBridge app.",
+  "dashNoPatients": "No patients yet. A patient links you by sharing an invite code.",
+  "dashSearch": "Search patients",
+  "dashNoMatch": "No patients match \"{query}\".",
+  "@dashNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "dashClearSearch": "Clear search",
+  "dashBorn": "Born {year}",
+  "@dashBorn": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dashOpenQuestions": "{n, plural, =0{No open questions} =1{1 open question} other{{n} open questions}}",
+  "@dashOpenQuestions": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dashNoPlan": "No discharge plan yet.",
+  "dashSourceLines": "From the discharge papers",
+  "dashExtracted": "What MedBridge read",
+  "dashAllergies": "Allergies: {list}",
+  "@dashAllergies": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "dashNoAllergies": "No allergies recorded",
+  "dashEditItem": "Edit item",
+  "dashMedicine": "Medicine",
+  "dashStrength": "Strength",
+  "dashDirections": "Directions",
+  "dashAction": "Plan action",
+  "dashOnlyPharmacist": "Only a pharmacist can verify or edit the plan.",
+  "dashShortcuts": "Keys: J next · K previous · V verify",
+  "dashNoFlags": "No flagged scans. Red and amber results appear here.",
+  "dashNoQuestions": "No questions yet.",
+  "dashReviewNote": "Review note",
+  "dashReviewed": "Reviewed: {note}",
+  "@dashReviewed": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "dashYourAnswer": "Your answer",
+  "dashScans": "Scanned bottles",
+  "dashPatientSaw": "Patient saw: {message}",
+  "@dashPatientSaw": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "dashAutoQuestion": "Added automatically",
+  "dashSaved": "Saved.",
+  "dashAuditNote": "Every patient view is logged.",
+  "dashLoadFailed": "Couldn't load this. Check your connection and try again.",
+  "dashLoading": "Loading",
+  "dashPlanVerified": "Plan verified.",
+  "dashSaveFailed": "Couldn't save. Try again.",
+  "dashStrengthUnreadable": "Write a strength like 25 mg or 0.5 mg.",
+  "dashNameLocked": "To change the medicine itself, ask the patient to rescan their papers.",
+  "dashHoldNote": "Hold until",
+  "dashOpenPatient": "Open patient",
+  "dashLowConfidence": "Low confidence read",
+  "dashWriteSomething": "Write something first."
 }
