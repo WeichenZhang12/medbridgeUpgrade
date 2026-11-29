@@ -14,13 +14,15 @@ Future<FakeDashboardRepository> pumpDashboard(
   WidgetTester t, {
   List<String> roles = const ['pharmacist'],
   Size size = const Size(1280, 900),
+  bool failMe = false,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final repo = FakeDashboardRepository(roles: roles);
+  final repo = FakeDashboardRepository(roles: roles)..failMe = failMe;
   await t.pumpWidget(
     ProviderScope(
+      retry: (_, _) => null, // as in bootstrap()
       overrides: [repositoryProvider.overrideWithValue(repo)],
       child: const DashboardApp(),
     ),
@@ -188,6 +190,19 @@ void main() {
       expect(find.byType(NavigationRail), findsNothing);
     },
   );
+
+  testWidgets('a failed load shows the error and Try again, not a blank page', (
+    t,
+  ) async {
+    final repo = await pumpDashboard(t, failMe: true);
+    expect(find.textContaining("Couldn't load this"), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('MedBridge for care teams'), findsOneWidget);
+    repo.failMe = false;
+    await t.tap(find.text('Try again'));
+    await t.pumpAndSettle();
+    expect(find.text('R. Doe'), findsOneWidget);
+  });
 
   testWidgets('idle timeout signs out', (t) async {
     final repo = FakeDashboardRepository();

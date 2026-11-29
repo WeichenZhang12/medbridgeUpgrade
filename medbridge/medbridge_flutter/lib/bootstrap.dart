@@ -41,6 +41,9 @@ Future<void> bootstrap() async {
 
   runApp(
     ProviderScope(
+      // No silent automatic retries: a failed load shows its plain-language
+      // error and "Try again" instead of an endless loading state.
+      retry: (_, _) => null,
       overrides: [
         clientProvider.overrideWithValue(client),
         prefsProvider.overrideWithValue(prefs),

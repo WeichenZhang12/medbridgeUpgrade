@@ -25,7 +25,9 @@ class PatientEndpoint extends Endpoint {
         ? <Patient>[]
         : await Patient.db.find(
             session,
-            where: (t) => t.id.inSet({for (final l in links) l.patientId}),
+            // Explicit <int>: `id` is a nullable column, so an untyped set
+            // literal is inferred as Set<int?> and fails at runtime.
+            where: (t) => t.id.inSet(<int>{for (final l in links) l.patientId}),
             orderBy: (t) => t.firstName,
           );
     return MeView(

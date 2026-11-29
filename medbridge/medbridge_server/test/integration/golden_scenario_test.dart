@@ -133,6 +133,15 @@ void main() {
         },
       );
 
+      test('then linked users see the patient in me()', () async {
+        // Regression: me() crashed for any linked user (Set<int?> vs
+        // Set<int>), which left the dashboard and caregiver mode blank.
+        for (final user in [caregiver, pharmacist]) {
+          final me = await endpoints.patient.me(user);
+          expect(me.linkedPatients.map((p) => p.firstName), ['R.']);
+        }
+      });
+
       test('then a caregiver cannot edit the plan', () async {
         final item = plan.items.first;
         await expectLater(

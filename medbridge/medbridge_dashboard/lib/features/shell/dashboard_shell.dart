@@ -20,12 +20,17 @@ class DashboardShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(meProvider);
-    return AsyncBody(
-      value: me,
-      onRetry: () => ref.invalidate(meProvider),
-      builder: (view) => view.roles.any(clinicianRoles.contains)
+    // Loading and error states get a page of their own (title + sign-out),
+    // so a failure is never an empty screen.
+    return me.when(
+      skipLoadingOnRefresh: true,
+      data: (view) => view.roles.any(clinicianRoles.contains)
           ? _Frame(shell: shell)
           : const _NotClinician(),
+      loading: () => const _Page(child: DelayedSkeleton()),
+      error: (e, _) => _Page(
+        child: LoadError(error: e, onRetry: () => ref.invalidate(meProvider)),
+      ),
     );
   }
 }
@@ -112,6 +117,21 @@ class _SignOutButton extends ConsumerWidget {
       onPressed: () => ref.read(repositoryProvider).signOut(),
     );
   }
+}
+
+/// A bare page with the title and sign-out, for whole-screen states.
+class _Page extends StatelessWidget {
+  const _Page({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(MedL10n.of(context).dashTitle),
+      actions: const [_SignOutButton()],
+    ),
+    body: child,
+  );
 }
 
 class _NotClinician extends ConsumerWidget {

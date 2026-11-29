@@ -107,6 +107,9 @@ class FakeDashboardRepository implements DashboardRepository {
   FakeDashboardRepository({this.roles = const ['pharmacist']});
 
   final List<String> roles;
+
+  /// When true, me() fails like a server error.
+  bool failMe = false;
   final auth = ValueNotifier<bool>(true);
   PlanStatus planStatus = PlanStatus.unverified;
   final List<PlanItemRow> items = [...B10.items];
@@ -126,8 +129,9 @@ class FakeDashboardRepository implements DashboardRepository {
   bool get isSignedIn => auth.value;
 
   @override
-  Future<MeView> me() async =>
-      MeView(roles: roles, linkedPatients: [B10.patient]);
+  Future<MeView> me() async => failMe
+      ? throw Exception('500')
+      : MeView(roles: roles, linkedPatients: [B10.patient]);
 
   @override
   Future<List<PatientSummary>> patients() async => [

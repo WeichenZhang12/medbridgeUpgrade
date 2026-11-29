@@ -91,7 +91,7 @@ Sign in as `caregiver@medbridge.test`. You should see the banner "Viewing R. Doe
 ## 5. Care-team dashboard (pharmacist), about 5 minutes
 
 1. Sign in at :8200 as `pharmacist@medbridge.test`.
-2. **Patients:** R. Doe is first, with **3 red · 1 amber** and 4 open questions. Search filters by name.
+2. **Patients:** R. Doe is first, with **3 red · 2 amber** and 4 open questions. Search filters by name.
 3. Open R. Doe → **Verify plan:**
    - Each discharge-paper line sits next to what MedBridge read.
    - Pencil → edit the action, strength or directions. The medicine name is locked on purpose.
