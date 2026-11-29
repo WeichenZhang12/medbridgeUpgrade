@@ -2,6 +2,8 @@
 
 How to start the demo, which accounts to use, and what to check. **Synthetic data only**: never type real patient information.
 
+Slides with screenshots of every feature: [MedBridge-feature-tour.pdf](MedBridge-feature-tour.pdf).
+
 ## 1. Start everything
 
 ```bash
