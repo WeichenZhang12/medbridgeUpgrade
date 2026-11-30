@@ -365,5 +365,9 @@
   "demoPatients": "Patients",
   "demoCareTeam": "Care team",
   "demoReset": "Reset demo data",
-  "demoResetDone": "Demo data reset."
+  "demoResetDone": "Demo data reset.",
+  "scanPhoto": "Scan a photo of the label",
+  "scanPhotoHint": "Take a close, sharp photo of the label in good light. The text read from it appears below: check it and fix anything wrong before you continue.",
+  "scanReading": "Reading the label…",
+  "scanPhotoFailed": "Couldn't read the label. Try a closer photo in good light, or type it."
 }

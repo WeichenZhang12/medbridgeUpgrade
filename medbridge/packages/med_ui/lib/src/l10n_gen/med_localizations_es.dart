@@ -666,4 +666,18 @@ class MedL10nEs extends MedL10n {
 
   @override
   String get demoResetDone => 'Datos de demostración restablecidos.';
+
+  @override
+  String get scanPhoto => 'Escanear una foto de la etiqueta';
+
+  @override
+  String get scanPhotoHint =>
+      'Tome una foto cercana y nítida de la etiqueta con buena luz. El texto leído aparece abajo: revíselo y corrija lo que esté mal antes de continuar.';
+
+  @override
+  String get scanReading => 'Leyendo la etiqueta…';
+
+  @override
+  String get scanPhotoFailed =>
+      'No se pudo leer la etiqueta. Pruebe una foto más cercana con buena luz, o escríbala.';
 }

@@ -18,7 +18,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Check your medicine bottles against your hospital discharge plan. Demo with synthetic data only.">
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the
@@ -34,15 +34,27 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="medbridge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MedBridge">
+  <meta name="theme-color" content="#14365C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>medbridge</title>
+  <title>MedBridge — discharge meds, made clear</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #F4F6F8; }
+    #mb-splash { position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      font: 600 18px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #14365C; }
+    #mb-splash .ring { width: 44px; height: 44px; border-radius: 50%;
+      border: 4px solid #C9D3DE; border-top-color: #14365C; animation: mb-spin 0.9s linear infinite; }
+    @keyframes mb-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #mb-splash .ring { animation: none; } }
+  </style>
 </head>
 <body>
   <!--
@@ -53,6 +65,16 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <div id="mb-splash" role="status" aria-live="polite">
+    <div class="ring" aria-hidden="true"></div>
+    <div>Loading MedBridge…</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('mb-splash');
+      if (s) s.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

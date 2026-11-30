@@ -189,5 +189,9 @@
   "demoCareTeam": "Equipo de atención",
   "demoReset": "Restablecer datos de demostración",
   "demoResetDone": "Datos de demostración restablecidos.",
+  "scanPhoto": "Escanear una foto de la etiqueta",
+  "scanPhotoHint": "Tome una foto cercana y nítida de la etiqueta con buena luz. El texto leído aparece abajo: revíselo y corrija lo que esté mal antes de continuar.",
+  "scanReading": "Leyendo la etiqueta…",
+  "scanPhotoFailed": "No se pudo leer la etiqueta. Pruebe una foto más cercana con buena luz, o escríbala.",
   "@@x-status": "draft pending medical-translator review"
 }

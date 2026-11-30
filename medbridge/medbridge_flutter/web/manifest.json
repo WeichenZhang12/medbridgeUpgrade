@@ -1,12 +1,12 @@
 {
-    "name": "medbridge",
-    "short_name": "medbridge",
+    "name": "MedBridge — discharge meds, made clear",
+    "short_name": "MedBridge",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F4F6F8",
+    "theme_color": "#14365C",
+    "description": "Check your medicine bottles against your hospital discharge plan. Demo with synthetic data only.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

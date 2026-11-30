@@ -53,7 +53,8 @@ class _Frame extends ConsumerWidget {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.dashTitle),
+        // Phones: the short name, so the title is not cut off.
+        title: Text(compact ? l.appName : l.dashTitle),
         actions: const [_DensityToggle(), _SignOutButton()],
       ),
       bottomNavigationBar: compact

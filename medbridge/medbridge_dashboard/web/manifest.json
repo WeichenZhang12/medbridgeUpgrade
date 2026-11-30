@@ -3,10 +3,10 @@
     "short_name": "MedBridge",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "MedBridge clinician dashboard (synthetic data only).",
-    "orientation": "portrait-primary",
+    "background_color": "#F4F6F8",
+    "theme_color": "#14365C",
+    "description": "MedBridge care-team dashboard. Demo with synthetic data only.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

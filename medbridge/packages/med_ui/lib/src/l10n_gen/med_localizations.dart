@@ -1230,6 +1230,30 @@ abstract class MedL10n {
   /// In en, this message translates to:
   /// **'Demo data reset.'**
   String get demoResetDone;
+
+  /// No description provided for @scanPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a photo of the label'**
+  String get scanPhoto;
+
+  /// No description provided for @scanPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a close, sharp photo of the label in good light. The text read from it appears below: check it and fix anything wrong before you continue.'**
+  String get scanPhotoHint;
+
+  /// No description provided for @scanReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the label…'**
+  String get scanReading;
+
+  /// No description provided for @scanPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the label. Try a closer photo in good light, or type it.'**
+  String get scanPhotoFailed;
 }
 
 class _MedL10nDelegate extends LocalizationsDelegate<MedL10n> {

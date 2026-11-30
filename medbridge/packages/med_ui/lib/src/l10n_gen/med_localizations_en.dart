@@ -663,4 +663,18 @@ class MedL10nEn extends MedL10n {
 
   @override
   String get demoResetDone => 'Demo data reset.';
+
+  @override
+  String get scanPhoto => 'Scan a photo of the label';
+
+  @override
+  String get scanPhotoHint =>
+      'Take a close, sharp photo of the label in good light. The text read from it appears below: check it and fix anything wrong before you continue.';
+
+  @override
+  String get scanReading => 'Reading the label…';
+
+  @override
+  String get scanPhotoFailed =>
+      'Couldn\'t read the label. Try a closer photo in good light, or type it.';
 }
