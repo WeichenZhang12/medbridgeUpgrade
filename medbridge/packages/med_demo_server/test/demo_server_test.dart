@@ -1,0 +1,280 @@
+import 'dart:io';
+
+import 'package:med_demo_server/med_demo_server.dart';
+import 'package:medbridge_client/medbridge_client.dart';
+import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
+    as core_auth;
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    as idp;
+import 'package:test/test.dart';
+
+class _MemoryStorage implements DemoStorage {
+  String? value;
+  @override
+  Future<String?> read() async => value;
+  @override
+  Future<void> write(String json) async => value = json;
+  @override
+  Future<void> clear() async => value = null;
+}
+
+class _MemoryAuthStorage implements idp.ClientAuthSuccessStorage {
+  idp.AuthSuccess? value;
+  @override
+  Future<idp.AuthSuccess?> get() async => value;
+  @override
+  Future<void> set(idp.AuthSuccess? data) async => value = data;
+}
+
+/// Signs in through the same email one-time-code calls the SignInWidget
+/// makes, and returns a client acting as [email].
+Future<DemoClient> _signIn(DemoServer server, String email) async {
+  final client = DemoClient(server);
+  final session = idp.ClientAuthSessionManager(storage: _MemoryAuthStorage());
+  core_auth.ClientAuthSessionManagerExtension(client).authSessionManager =
+      session;
+  final request = await client.emailIdp.startOtpLogin(email: email);
+  final verified = await client.emailIdp.verifyOtpLoginCode(
+    otpLoginRequestId: request,
+    verificationCode: demoSignInCode,
+  );
+  final auth = verified.accountExists
+      ? await client.emailIdp.finishOtpLogin(otpLoginToken: verified.token)
+      : await client.emailIdp.finishOtpRegistration(
+          otpLoginToken: verified.token,
+        );
+  await session.updateSignedInUser(auth);
+  return client;
+}
+
+void main() {
+  final lexicon = File('../med_core/assets/lexicon.tsv').readAsStringSync();
+  late DemoServer server;
+  late _MemoryStorage storage;
+
+  setUp(() {
+    storage = _MemoryStorage();
+    server = DemoServer(storage, lexiconTsv: lexicon);
+  });
+
+  group('sign-in', () {
+    test('a wrong code is rejected', () async {
+      final client = DemoClient(server);
+      final request = await client.emailIdp.startOtpLogin(
+        email: 'rdoe@medbridge.test',
+      );
+      await expectLater(
+        client.emailIdp.verifyOtpLoginCode(
+          otpLoginRequestId: request,
+          verificationCode: '000000',
+        ),
+        throwsA(isA<idp.EmailAccountRequestException>()),
+      );
+    });
+
+    test('calls without signing in are refused', () async {
+      await expectLater(
+        DemoClient(server).patient.me(),
+        throwsA(isA<AccessDeniedException>()),
+      );
+    });
+
+    test('a seeded account signs in with its roles', () async {
+      final c = await _signIn(server, 'pharmacist@medbridge.test');
+      expect((await c.patient.me()).roles, ['pharmacist']);
+    });
+
+    test('a new email gets an empty account and can onboard', () async {
+      final c = await _signIn(server, 'visitor@example.com');
+      expect((await c.patient.me()).roles, isEmpty);
+      final me = await c.patient.register('patient', 'Ana', 'es', 0);
+      expect(me.patient?.firstName, 'Ana');
+      expect(await c.plan.get(), isNull);
+    });
+  });
+
+  // Mirrors medbridge_server/test/integration/golden_scenario_test.dart: the
+  // browser demo must give the same results as the real server.
+  group('the seeded B10 scenario matches the server', () {
+    test('plan items and actions', () async {
+      final c = await _signIn(server, 'rdoe@medbridge.test');
+      final plan = (await c.plan.get())!;
+      expect(plan.plan.status, PlanStatus.unverified);
+      expect(plan.items.map((i) => '${i.action}:${i.itemKey}'), [
+        'start:losartan',
+        'change:metoprolol',
+        'keep:atorvastatin',
+        'hold:metformin',
+        'stop:lisinopril',
+      ]);
+    });
+
+    test('the 7 bottle results', () async {
+      final c = await _signIn(server, 'rdoe@medbridge.test');
+      final byName = {
+        for (final e in await c.scan.history())
+          e.scan.name: (e.recon.status, e.recon.reason, e.recon.sev),
+      };
+      expect(byName.values.toSet(), {
+        ('stop', 'PLAN_STOP', 'red'),
+        ('newMed', 'NEW_MED', 'info'),
+        ('changed', 'OLD_STRENGTH_BOTTLE', 'red'),
+        ('keep', 'MATCH', 'ok'),
+        ('hold', 'PLAN_HOLD', 'amber'),
+        ('duplicate', 'SAME_CLASS_AS:losartan', 'red'),
+        ('unknown', 'NOT_ON_PLAN', 'amber'),
+      });
+      expect(byName, hasLength(7));
+    });
+
+    test('4 auto questions, 3 caregiver alerts, 3 reminders', () async {
+      final c = await _signIn(server, 'rdoe@medbridge.test');
+      final qs = await c.questions.list();
+      expect(qs.where((q) => q.source == 'auto'), hasLength(4));
+      expect(qs.every((q) => q.linkedReconId != null), isTrue);
+      final alerts = await c.alerts.list();
+      expect(alerts.where((a) => a.type == 'red_result'), hasLength(3));
+      final active = [
+        for (final v in await c.schedule.get())
+          if (v.schedule.active) v.item.itemKey,
+      ];
+      expect(active, ['losartan', 'metoprolol', 'atorvastatin']);
+    });
+  });
+
+  group('roles and links (A10)', () {
+    test('linked users see R. in me()', () async {
+      for (final email in [
+        'caregiver@medbridge.test',
+        'pharmacist@medbridge.test',
+      ]) {
+        final c = await _signIn(server, email);
+        final me = await c.patient.me();
+        expect(me.linkedPatients.map((p) => p.firstName), ['R.']);
+      }
+    });
+
+    test('a caregiver cannot edit the plan', () async {
+      final c = await _signIn(server, 'caregiver@medbridge.test');
+      final id = (await c.patient.me()).linkedPatients.single.id;
+      final item = (await c.plan.get(patientId: id))!.items.first;
+      await expectLater(
+        c.plan.editItem(item.id!, _inputOf(item)),
+        throwsA(isA<AccessDeniedException>()),
+      );
+    });
+
+    test('a clinician cannot verify; an unlinked one sees nobody', () async {
+      final c = await _signIn(server, 'clinician@medbridge.test');
+      final pt = (await c.dashboard.patients()).single;
+      await expectLater(
+        c.plan.verify(pt.planId!),
+        throwsA(isA<AccessDeniedException>()),
+      );
+      final outsider = await _signIn(server, 'other@medbridge.test');
+      await expectLater(
+        outsider.dashboard.patients(),
+        throwsA(isA<AccessDeniedException>()),
+      );
+      await expectLater(
+        outsider.plan.get(patientId: pt.patientId),
+        throwsA(isA<AccessDeniedException>()),
+      );
+    });
+
+    test('pharmacist: 3 red, verify, answer; the patient sees it', () async {
+      final ph = await _signIn(server, 'pharmacist@medbridge.test');
+      final pt = (await ph.dashboard.patients()).single;
+      expect(pt.redCount, 3);
+      expect(pt.amberCount, 2);
+      final verified = await ph.plan.verify(pt.planId!);
+      expect(verified.plan.status, PlanStatus.verified);
+      final q = (await ph.questions.list(patientId: pt.patientId)).first;
+      await ph.questions.answer(q.id!, 'Set it aside; bring it Tuesday.');
+      final me = await _signIn(server, 'rdoe@medbridge.test');
+      final mine = await me.questions.list();
+      expect(
+        mine.firstWhere((x) => x.id == q.id).answer,
+        'Set it aside; bring it Tuesday.',
+      );
+      expect((await me.plan.get())!.plan.status, PlanStatus.verified);
+    });
+
+    test('a caregiver question reaches the dashboard', () async {
+      final cg = await _signIn(server, 'caregiver@medbridge.test');
+      final id = (await cg.patient.me()).linkedPatients.single.id;
+      final q = await cg.questions.add(
+        'Can she take it with food?',
+        patientId: id,
+      );
+      expect(q.source, 'caregiver');
+      final ph = await _signIn(server, 'pharmacist@medbridge.test');
+      final summary = await ph.dashboard.summary(id!);
+      expect(summary.questions.map((q) => q.text), contains(q.text));
+    });
+
+    test('invite codes link J. Smith to a caregiver', () async {
+      final cg = await _signIn(server, 'caregiver@medbridge.test');
+      await cg.care.acceptInvite('care 2345');
+      final names = (await cg.patient.me()).linkedPatients.map(
+        (p) => p.firstName,
+      );
+      expect(names, ['J.', 'R.']);
+      await expectLater(
+        cg.care.acceptInvite('PHRM2345'),
+        throwsA(isA<AccessDeniedException>()),
+      );
+    });
+  });
+
+  group('storage', () {
+    test('data survives a reload, and reset re-seeds', () async {
+      final c = await _signIn(server, 'rdoe@medbridge.test');
+      await c.questions.add('Keep me');
+      final reloaded = DemoServer(storage, lexiconTsv: lexicon);
+      final again = await _signIn(reloaded, 'rdoe@medbridge.test');
+      expect(
+        (await again.questions.list()).map((q) => q.text),
+        contains('Keep me'),
+      );
+      await reloaded.reset();
+      expect(storage.value, isNull);
+      final fresh = await _signIn(reloaded, 'rdoe@medbridge.test');
+      expect(
+        (await fresh.questions.list()).map((q) => q.text),
+        isNot(contains('Keep me')),
+      );
+    });
+
+    test('a scan submitted in the browser is reconciled', () async {
+      final c = await _signIn(server, 'rdoe@medbridge.test');
+      final outcome = await c.scan.submit(
+        ScanInput(
+          name: 'lisinopril 10 mg',
+          ings: ['lisinopril'],
+          strength: '10 mg',
+          form: 'lisinopril 10 mg tablet',
+          sigRaw: 'Take 1 tablet by mouth daily',
+          conf: 0.95,
+          confirmed: true,
+          classIds: [],
+          ocrText: 'lisinopril 10 mg tablet',
+        ),
+      );
+      expect((outcome.status, outcome.sev), ('stop', 'red'));
+      expect(outcome.questionId, isNotNull);
+    });
+  });
+}
+
+PlanItemInput _inputOf(PlanItemRow r) => PlanItemInput(
+  itemKey: r.itemKey,
+  action: r.action,
+  name: r.name,
+  ings: const [],
+  form: r.form,
+  sigRaw: r.sigRaw,
+  src: r.src,
+  conf: r.conf,
+  classIds: const [],
+);

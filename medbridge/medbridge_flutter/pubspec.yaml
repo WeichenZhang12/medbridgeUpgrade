@@ -36,6 +36,8 @@ dependencies:
     path: ../packages/med_core
   med_ui:
     path: ../packages/med_ui
+  med_demo_server:
+    path: ../packages/med_demo_server
   serverpod_auth_idp_flutter: 4.1.2
   serverpod_flutter: 4.1.2
   flutter_riverpod: ^3.5.0

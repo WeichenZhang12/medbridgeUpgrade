@@ -20,7 +20,7 @@ Carle Illinois College of Medicine × Gies College of Business capstone.
 |---|---|
 | **GitHub Codespaces** (runs everything) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/anshuljoshi07/medbridge) → wait for setup (~10 min the first time) → run `tool/dev.sh` → open forwarded port **8100** (patient app) or **8200** (dashboard) |
 | **On your Mac** | Install Flutter (stable) and `dart pub global activate serverpod_cli`, then run `tool/dev.sh` → patient app <http://localhost:8100>, care-team dashboard <http://localhost:8200> |
-| **GitHub Pages** (web app only) | <https://anshuljoshi07.github.io/medbridge/> — needs a running server; set the repo variable `MEDBRIDGE_API_URL` (see [`.github/workflows/pages.yml`](.github/workflows/pages.yml)) |
+| **GitHub Pages — browser demo** (nothing to install) | Patient app <https://anshuljoshi07.github.io/medbridge/>, dashboard <https://anshuljoshi07.github.io/medbridge/dashboard/>. Built from branch `pages-demo`: no server, an in-browser stand-in ([`packages/med_demo_server`](medbridge/packages/med_demo_server)) answers every call with the same seed data, in your browser's storage. Code `123456` for every account; **Reset demo data** on the sign-in screen starts over |
 
 No Docker is needed: the server uses Serverpod's embedded PostgreSQL in
 development. `tool/dev.sh` creates local secrets, seeds the test data, starts

@@ -352,5 +352,18 @@
   "dashHoldNote": "Hold until",
   "dashOpenPatient": "Open patient",
   "dashLowConfidence": "Low confidence read",
-  "dashWriteSomething": "Write something first."
+  "dashWriteSomething": "Write something first.",
+  "demoTitle": "Browser demo",
+  "demoBody": "Everything runs in this browser with made-up data. No email is sent: enter an account below, then the code {code}.",
+  "@demoBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "demoPatients": "Patients",
+  "demoCareTeam": "Care team",
+  "demoReset": "Reset demo data",
+  "demoResetDone": "Demo data reset."
 }

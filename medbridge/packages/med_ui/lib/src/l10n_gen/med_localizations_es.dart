@@ -646,4 +646,24 @@ class MedL10nEs extends MedL10n {
 
   @override
   String get dashWriteSomething => 'Escriba algo primero.';
+
+  @override
+  String get demoTitle => 'Demostración en el navegador';
+
+  @override
+  String demoBody(String code) {
+    return 'Todo funciona en este navegador con datos inventados. No se envía ningún correo: escriba una cuenta de abajo y luego el código $code.';
+  }
+
+  @override
+  String get demoPatients => 'Pacientes';
+
+  @override
+  String get demoCareTeam => 'Equipo de atención';
+
+  @override
+  String get demoReset => 'Restablecer datos de demostración';
+
+  @override
+  String get demoResetDone => 'Datos de demostración restablecidos.';
 }

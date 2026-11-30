@@ -6,6 +6,7 @@ import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 
 import 'app.dart';
+import 'core/browser_demo.dart';
 import 'core/providers.dart';
 import 'data/dashboard_repository.dart';
 
@@ -18,9 +19,9 @@ Future<void> bootstrap() async {
     return true;
   };
 
-  final client = Client(await getServerUrl())
-    ..connectivityMonitor = FlutterConnectivityMonitor()
-    ..authSessionManager = FlutterAuthSessionManager();
+  final (client, demoServer) = kBrowserDemo
+      ? await createBrowserDemoClient()
+      : (await _serverClient(), null);
   await client.auth.initialize();
 
   runApp(
@@ -30,9 +31,15 @@ Future<void> bootstrap() async {
       retry: (_, _) => null,
       overrides: [
         clientProvider.overrideWithValue(client),
+        demoServerProvider.overrideWithValue(demoServer),
         repositoryProvider.overrideWithValue(ServerDashboardRepository(client)),
       ],
       child: const DashboardApp(),
     ),
   );
 }
+
+/// The real client, talking to the MedBridge server.
+Future<Client> _serverClient() async => Client(await getServerUrl())
+  ..connectivityMonitor = FlutterConnectivityMonitor()
+  ..authSessionManager = FlutterAuthSessionManager();

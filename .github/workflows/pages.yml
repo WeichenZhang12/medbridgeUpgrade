@@ -1,16 +1,17 @@
-# Publishes the MedBridge patient web app to GitHub Pages.
+# Publishes the MedBridge BROWSER DEMO to GitHub Pages (branch pages-demo).
 #
-# Pages only serves static files: the app still needs a running MedBridge
-# server. Set the repository variable MEDBRIDGE_API_URL (Settings → Secrets
-# and variables → Actions → Variables) to that server's URL, e.g. a Codespace
-# forwarded port https://<name>-8080.app.github.dev/ (port set to Public).
-# Without it the app falls back to http://localhost:8080/.
-name: Deploy web app to Pages
+# There is no server: both apps are built with MEDBRIDGE_BROWSER_DEMO=true,
+# so an in-browser stand-in (packages/med_demo_server) answers every call
+# with synthetic data kept in the visitor's localStorage. Sign in with any
+# demo account and the code 123456.
+#
+#   https://<owner>.github.io/<repo>/            patient app
+#   https://<owner>.github.io/<repo>/dashboard/  care-team dashboard
+name: Deploy browser demo to Pages
 
 on:
   push:
-    branches: [main]
-    paths: ["medbridge/**", ".github/workflows/pages.yml"]
+    branches: [pages-demo]
   workflow_dispatch:
 
 permissions:
@@ -25,24 +26,39 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      BASE: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.0
           cache: true
       - name: Install dependencies
         working-directory: medbridge
         run: flutter pub get
-      - name: Build web app
+      - name: Test the in-browser server (parity with the real server)
+        working-directory: medbridge/packages/med_demo_server
+        run: dart test
+      - name: Build patient app
         working-directory: medbridge/medbridge_flutter
         run: >
-          flutter build web --release
-          --base-href "/${{ github.event.repository.name }}/"
-          --dart-define=SERVER_URL=${{ vars.MEDBRIDGE_API_URL }}
+          flutter build web --release --base-href "$BASE"
+          --dart-define=MEDBRIDGE_BROWSER_DEMO=true
+      - name: Build dashboard
+        working-directory: medbridge/medbridge_dashboard
+        run: >
+          flutter build web --release --base-href "${BASE}dashboard/"
+          --dart-define=MEDBRIDGE_BROWSER_DEMO=true
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          cp -R medbridge/medbridge_flutter/build/web/. site/
+          cp -R medbridge/medbridge_dashboard/build/web site/dashboard
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: medbridge/medbridge_flutter/build/web
+          path: site
 
   deploy:
     needs: build

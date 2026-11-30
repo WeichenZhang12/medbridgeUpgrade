@@ -21,6 +21,9 @@ step "med_ui: analyze + design-system tests"
 step "server: analyze + B10 end-to-end tests (embedded Postgres)"
 (cd "$M/medbridge_server" && dart analyze --fatal-infos && dart test | tail -1)
 
+step "browser demo server: analyze + parity tests"
+(cd "$M/packages/med_demo_server" && dart analyze --fatal-infos && dart test | tail -1)
+
 step "patient app: analyze + smoke tests"
 (cd "$M/medbridge_flutter" && flutter analyze --fatal-infos && flutter test | tail -1)
 

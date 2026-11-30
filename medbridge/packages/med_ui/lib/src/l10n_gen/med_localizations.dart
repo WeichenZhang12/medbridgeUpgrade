@@ -1194,6 +1194,42 @@ abstract class MedL10n {
   /// In en, this message translates to:
   /// **'Write something first.'**
   String get dashWriteSomething;
+
+  /// No description provided for @demoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser demo'**
+  String get demoTitle;
+
+  /// No description provided for @demoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything runs in this browser with made-up data. No email is sent: enter an account below, then the code {code}.'**
+  String demoBody(String code);
+
+  /// No description provided for @demoPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'Patients'**
+  String get demoPatients;
+
+  /// No description provided for @demoCareTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Care team'**
+  String get demoCareTeam;
+
+  /// No description provided for @demoReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset demo data'**
+  String get demoReset;
+
+  /// No description provided for @demoResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data reset.'**
+  String get demoResetDone;
 }
 
 class _MedL10nDelegate extends LocalizationsDelegate<MedL10n> {

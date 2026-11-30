@@ -12,5 +12,6 @@ export 'src/theme/med_theme.dart';
 export 'src/theme/palettes.dart';
 export 'src/widgets/basics.dart';
 export 'src/widgets/choice_and_shell.dart';
+export 'src/widgets/demo_notice.dart';
 export 'src/widgets/status_card.dart';
 export 'src/widgets/today_widgets.dart';

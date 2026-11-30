@@ -183,5 +183,11 @@
   "dashOpenPatient": "Abrir paciente",
   "dashLowConfidence": "Lectura de baja confianza",
   "dashWriteSomething": "Escriba algo primero.",
+  "demoTitle": "Demostración en el navegador",
+  "demoBody": "Todo funciona en este navegador con datos inventados. No se envía ningún correo: escriba una cuenta de abajo y luego el código {code}.",
+  "demoPatients": "Pacientes",
+  "demoCareTeam": "Equipo de atención",
+  "demoReset": "Restablecer datos de demostración",
+  "demoResetDone": "Datos de demostración restablecidos.",
   "@@x-status": "draft pending medical-translator review"
 }

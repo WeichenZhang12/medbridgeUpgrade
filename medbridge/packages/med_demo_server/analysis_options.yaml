@@ -1,0 +1,16 @@
+# Pinned include, same as med_core.
+include: package:very_good_analysis/analysis_options.11.0.0.yaml
+
+analyzer:
+  errors:
+    unawaited_futures: error
+    discarded_futures: error
+    empty_catches: error
+    avoid_dynamic_calls: error
+    exhaustive_cases: error
+    avoid_print: error
+    public_member_api_docs: error
+    lines_longer_than_80_chars: ignore
+
+formatter:
+  trailing_commas: preserve
