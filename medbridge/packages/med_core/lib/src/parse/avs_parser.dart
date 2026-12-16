@@ -7,6 +7,7 @@ import 'package:med_core/src/parse/confidence.dart';
 import 'package:med_core/src/parse/lexicon.dart';
 import 'package:med_core/src/parse/ocr_types.dart';
 import 'package:med_core/src/parse/plan_draft.dart';
+import 'package:med_core/src/parse/strength_read.dart';
 import 'package:med_core/src/parse/text_similarity.dart';
 import 'package:med_core/src/sig/sig_parser.dart';
 
@@ -42,6 +43,24 @@ PlanDraft parseAvs(
     final head = colon < 0 ? text : text.substring(0, colon);
     final header = _until.hasMatch(text) ? null : _headerOf(head, avs);
     var body = text;
+    if (header == null &&
+        section is! _EndSection &&
+        _looksLikeHeader(text, head, avs, b)) {
+      // A header we cannot read for sure: never let its items fall silently
+      // into the previous section. Best guess, but every item is doubtful.
+      b.flush();
+      final guess = _nearestAction(head, avs);
+      section = guess != null
+          ? _ActionSection(guess, doubtful: true)
+          : switch (section) {
+              _ActionSection(:final action) => _ActionSection(
+                action,
+                doubtful: true,
+              ),
+              _ => section,
+            };
+      continue;
+    }
     if (header != null) {
       b.flush();
       section = header;
@@ -54,8 +73,8 @@ PlanDraft parseAvs(
         if (b.looksLikeDrug(body)) b.unrecognized.add(line);
       case _AllergySection():
         b.allergies.addAll(_allergyTerms(body, avs));
-      case _ActionSection(:final action):
-        b.medLine(line, body, action);
+      case _ActionSection(:final action, :final doubtful):
+        b.medLine(line, body, action, doubtful: doubtful);
     }
   }
   b.flush();
@@ -71,8 +90,11 @@ sealed class _Section {
 }
 
 final class _ActionSection extends _Section {
-  const _ActionSection(this.action);
+  const _ActionSection(this.action, {this.doubtful = false});
   final PlanAction action;
+
+  /// The header was not read for sure: items need the patient's check.
+  final bool doubtful;
 }
 
 final class _AllergySection extends _Section {
@@ -84,7 +106,7 @@ final class _EndSection extends _Section {
 }
 
 _Section? _headerOf(String text, AvsRules avs) {
-  final t = normalizeName(text);
+  final t = deconfuseOcr(normalizeName(text));
   bool starts(List<String> heads) => heads.any((h) => _fuzzyStarts(t, h));
   if (t.split(' ').length > 8) return null;
   for (final e in avs.actions.entries) {
@@ -106,6 +128,50 @@ bool _fuzzyStarts(String line, String header) {
   if (lineWords.length < words) return false;
   final prefix = lineWords.take(words).join(' ');
   return nameSimilarity(prefix, header) >= 0.8;
+}
+
+final _digit = RegExp(r'\d');
+final _letters = RegExp('[a-z]', caseSensitive: false);
+
+/// Minimum similarity for a best-guess section from a misread header.
+const double _headerGuessMin = 0.6;
+
+/// A line that reads like a section header but matched none for sure: no
+/// digits, no drug, not directions, short, and header-shaped (ends with a
+/// colon, ALL CAPS, mentions "medication", or resembles a known header).
+bool _looksLikeHeader(String text, String head, AvsRules avs, _AvsBuilder b) {
+  final t = deconfuseOcr(normalizeName(text));
+  if (t.isEmpty || _digit.hasMatch(t) || t.split(' ').length > 8) return false;
+  if (_brand.hasMatch(text) || _verbStart.matchAsPrefix(t) != null) {
+    return false;
+  }
+  if (b.looksLikeDrug(text)) return false;
+  final letters = _letters.allMatches(text).length;
+  final allCaps = letters >= 4 && text == text.toUpperCase();
+  return text.trimRight().endsWith(':') ||
+      allCaps ||
+      t.contains('medica') ||
+      _nearestAction(head, avs) != null;
+}
+
+/// The action whose header [text] most resembles (word-prefix similarity
+/// ≥ [_headerGuessMin]), or null.
+PlanAction? _nearestAction(String text, AvsRules avs) {
+  final words = deconfuseOcr(normalizeName(text)).split(' ');
+  PlanAction? best;
+  var bestScore = _headerGuessMin;
+  for (final e in avs.actions.entries) {
+    for (final h in e.value) {
+      final n = h.split(' ').length;
+      if (words.length < n) continue;
+      final score = nameSimilarity(words.take(n).join(' '), h);
+      if (score >= bestScore) {
+        bestScore = score;
+        best = e.key;
+      }
+    }
+  }
+  return best;
 }
 
 Set<String> _allergyTerms(String text, AvsRules avs) {
@@ -144,7 +210,12 @@ class _AvsBuilder {
     return hasDetail ? hits.first : null;
   }
 
-  void medLine(OcrLine line, String text, PlanAction action) {
+  void medLine(
+    OcrLine line,
+    String text,
+    PlanAction action, {
+    bool doubtful = false,
+  }) {
     final brand = _brand.firstMatch(text);
     final cur = _cur;
     if (brand != null && cur != null) {
@@ -166,6 +237,7 @@ class _AvsBuilder {
         action,
         drugPart.trim().replaceAll(RegExp(r'[,;]$'), ''),
         drug,
+        doubtful: doubtful,
       )..srcLines.add(text);
       if (verb != null) _cur!.sigRaw = text.substring(verb.start).trim();
       return;
@@ -183,7 +255,8 @@ class _AvsBuilder {
     final p = _cur;
     _cur = null;
     if (p == null) return;
-    final strength = Strength.tryParse(p.drugText);
+    final read = readStrength(p.drugText);
+    final strength = read.strength;
     final sig = p.sigRaw == null ? null : parseSig(p.sigRaw!, sigRules);
     final nameScore = p.drug.score;
     final conf = readConfidence(
@@ -191,6 +264,7 @@ class _AvsBuilder {
       strengthScore: sig != null && sig.conf < nameScore ? sig.conf : 1,
       zeroRisk: strength?.zeroRisk ?? false,
       missingStrength: strength == null,
+      doubtful: read.doubtful || p.doubtful,
       config: config,
     );
     items.add(
@@ -225,9 +299,10 @@ DateTime? _holdDate(String? note) {
 }
 
 class _Pending {
-  _Pending(this.action, this.drugText, this.drug);
+  _Pending(this.action, this.drugText, this.drug, {this.doubtful = false});
 
   final PlanAction action;
+  final bool doubtful;
   final String drugText;
   final LexMatch drug;
   final List<String> srcLines = [];

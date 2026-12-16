@@ -21,6 +21,7 @@ export 'src/parse/lexicon.dart';
 export 'src/parse/ocr_types.dart';
 export 'src/parse/plan_draft.dart';
 export 'src/parse/scan_draft.dart';
+export 'src/parse/strength_read.dart';
 export 'src/parse/text_similarity.dart';
 export 'src/parse/vote.dart';
 export 'src/recon/reconcile.dart';

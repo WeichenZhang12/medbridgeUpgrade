@@ -12,4 +12,5 @@ workspace:
   - packages/med_core
   - packages/med_ui
   - packages/med_demo_server
+  - tools
 

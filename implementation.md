@@ -88,6 +88,7 @@ Read CLAUDE.md, implementation.md and docs/progress.md, then continue Part B fro
 | B6 `med_ui` | `design-system-structure`, `accessibility-as-code`, `i18n-rtl-l10n`, `motion-and-haptics`, `widget-golden-and-a11y-testing` |
 | B7 App | `scaffold-feature-module`, `flutter-architecture`, `app-startup-and-bootstrap`, `state-management-riverpod`, `widget-composition`, `navigation-and-routing`, `forms-and-input`, `ui-states-and-feedback`, `persistence-drift`, `run-migration`, `service-boundary-and-native`, `local-notifications-scheduler`, `data-export-and-restore`, `flutter-performance`, `run-codegen` |
 | B8 Dashboard | `adaptive-layout`, `navigation-and-routing`, `ui-states-and-feedback` |
+| B9 Tools | `seeded-determinism-and-golden-vectors`, `testing-strategy` |
 | B10 CI | `ci-pipeline-and-gates`, `run-goldens-rebaseline` |
 | B12 | `design-review-workflow`, `release-and-store-shipping` |
 | Not needed | `ads-and-iap-monetization`, `custom-canvas-and-gestures` |
@@ -541,6 +542,14 @@ fields:
   - AVS item-level F1 ≥ 0.90
   - Scan-to-result < 2 s (barcode) / < 8 s (OCR)
   - SUS ≥ 70 with ≥5 adults 65+
+- **Definitions** (used by `tools/eval`; wording pending pharmacist sign-off, Q2):
+  - A read is **silent** when the patient gets no extra prompt: a bottle read with conf ≥ `confHigh` (pre-filled confirm, nothing highlighted) and no LASA forced choice; an AVS item with conf ≥ `confHigh` (no "Check this").
+  - **Silent-wrong (bottle):** a silent read where the ingredient(s) or the strength differ from the truth, or where the shown result has a different status from the truth without a higher severity.
+  - **Silent-wrong (AVS):** a silent item whose ingredient(s), strength or action differ from the truth; or a medicine on the papers that is neither in the draft nor shown under "Lines we couldn't read".
+  - Anything that is flagged (highlighted, forced choice, "Check this", Unknown, couldn't read) is **not** silent: it may be wrong, but the patient is told to check.
+  - **Confirmed scans** = bottle reads with conf ≥ `confFloor` (they reach the confirm screen). Correct when the ingredient(s) and strength match; for a forced choice, when the true medicine is one of the two choices.
+  - **AVS item-level F1:** an item matches when ingredient(s), strength and action all match the truth.
+  - **Scan-to-result** on a computer covers parse + reconcile only; the camera/OCR part is measured on a phone.
 
 ## A13. UI & UX — "Calm, clear, one thing at a time"
 
@@ -856,14 +865,27 @@ lib/features/
 - **Done when:** a pharmacist seed user can verify the B10 plan, see its 3 red flags and 4 auto questions, and answer a question that then shows up in the app; audit rows exist for each view.
 
 ## B9. Tools: synthetic data + eval
-- **`tools/synth_avs`** (Dart CLI):
-  - Renders AVS PDFs/PNGs from JSON plans (Epic-like section headers, varied fonts / noise).
-  - Renders pharmacy-label PNGs from templates with RxNorm names + sigs, warped onto a cylinder with glare / blur.
-  - Emits matching ground-truth JSON.
-- **`tools/eval`** (Dart CLI):
-  - Runs `med_core` parsers on the fixture OCR output (and later on real-photo OCR exports).
-  - Prints the A12 technical metrics, including the **silent-wrong** count.
-- **Done when:** `dart run tools/eval` prints all A12 technical metrics over the generated set; silent-wrong = 0.
+Both tools live in one workspace package, `medbridge/tools` (`med_tools`, Dart CLIs, may use `dart:io`).
+
+**Layer 1: text level (required, this is the Done-when).**
+- **`tools/bin/synth_avs.dart`**:
+  - Seeded and deterministic: the same `--seed` always gives the same set. Default: seed 20261216, **200 AVS documents, 2,000 bottles**.
+  - Builds synthetic plans from a curated catalog of common discharge medicines (names must resolve in the shipped lexicon; strengths are real marketed product strengths, never calculated).
+  - Writes Epic-like AVS text (varied header wording, bullets, sig on the same or next line, brand lines, allergy and end sections) and pharmacy-label text (multi-frame, as the camera gives), then applies the OCR noise model (l/1/I, O/0, S/5, B/8, rn→m, dropped characters, missing frames, glare that loses a whole line).
+  - Bottle mix per plan: on the plan, old strength, stopped, held, same-class duplicate, not on the plan, LASA partner.
+  - Emits matching ground-truth JSON: expected plan items, allergies, and for each bottle the expected status / reason / severity (computed by running the reconciler on the **clean** truth).
+  - Output goes to `tools/out/` (git-ignored); it is not committed.
+- **`tools/bin/eval.dart`**:
+  - Reads a set in the OCR-export JSON format (generated, or later real-photo OCR exports in the same format).
+  - Runs the shipped `med_core` parsers + `reconcileWithSafety` with `ShippedRules` and the shipped lexicon.
+  - Prints the A12 technical metrics with the A12 definitions, plus a list of every silent-wrong case. Metrics that need a phone or people (camera time, SUS) print `n/a` with the reason.
+  - Exit code 1 if silent-wrong > 0 or any gate fails, so B10 CI can use it as a gate.
+- If eval finds a silent-wrong case, fix the parser so it flags instead of guessing. Never weaken the A8.2 rules, the A8.4 invariants or the confidence bands to pass.
+
+**Layer 2: image level (optional, extra).**
+- `synth_avs --images` also renders AVS pages and label PNGs (cylinder warp, glare, blur) from the same truth; a local OCR (e.g. Tesseract) turns them into the same OCR-export JSON for `eval`.
+
+- **Done when:** from `medbridge/`, `dart run tools/bin/synth_avs.dart && dart run tools/bin/eval.dart` prints all A12 technical metrics over the generated set; silent-wrong = 0; `tools/tool/check.sh` passes.
 
 ## B10. End-to-end golden scenario + CI
 **Synthetic patient "R. Doe, 78".**

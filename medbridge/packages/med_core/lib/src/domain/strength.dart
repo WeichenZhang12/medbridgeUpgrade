@@ -1,8 +1,10 @@
 import 'package:med_core/src/util/value_equality.dart';
 import 'package:meta/meta.dart';
 
+// No letter right before the number: in OCR'd "5O0 mg" the "0" is not a
+// strength on its own.
 final _strengthPattern = RegExp(
-  r'(\d*\.?\d+)(?:\s*[/-]\s*(\d*\.?\d+))?\s?(mg|mcg|µg|ug|g|ml|units?|iu|u|meq|%)(?![a-z])',
+  r'(?<![a-z])(\d*\.?\d+)(?:\s*[/-]\s*(\d*\.?\d+))?\s?(mg|mcg|µg|ug|g|ml|units?|iu|u|meq|%)(?![a-z])',
   caseSensitive: false,
 );
 

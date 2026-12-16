@@ -6,6 +6,7 @@ import 'package:med_core/src/parse/confidence.dart';
 import 'package:med_core/src/parse/lexicon.dart';
 import 'package:med_core/src/parse/ocr_types.dart';
 import 'package:med_core/src/parse/scan_draft.dart';
+import 'package:med_core/src/parse/strength_read.dart';
 import 'package:med_core/src/parse/text_similarity.dart';
 import 'package:med_core/src/parse/vote.dart';
 import 'package:med_core/src/sig/sig_parser.dart';
@@ -52,18 +53,28 @@ ScanDraft parseLabel(
     (l) => lx.findInLine(l, limit: 1).isNotEmpty,
     orElse: () => lines.first,
   );
-  final strength =
-      Strength.tryParse(drugLine) ?? _firstStrength(lines.join(' \n '));
+  final onDrugLine = readStrength(drugLine);
+  final read = onDrugLine.strength != null
+      ? onDrugLine
+      : readStrength(lines.join(' \n '));
+  final strength = read.strength;
   final sigRaw = _sigText(lines);
   final sig = sigRaw.isEmpty ? null : parseSig(sigRaw, sigRules);
   final all = lines.join('\n');
+  // Form and release come from the product text only: "DR. A. SMITH" or a
+  // pharmacy name must not read as "delayed release".
+  final productText = [
+    drugLine,
+    for (final l in lines)
+      if (l != drugLine && !_anchor.hasMatch(l)) l,
+  ].join(' ');
   return ScanDraft(
     name: top.entry.name,
     rxcui: top.entry.tty == 'PLAN' ? null : top.entry.rxcui,
     ings: top.entry.ings,
     classIds: top.entry.atc4,
     strength: strength,
-    form: DoseForm.parse('$drugLine $all'),
+    form: DoseForm.parse(productText),
     sigRaw: sigRaw,
     sig: sig,
     conf: readConfidence(
@@ -71,6 +82,8 @@ ScanDraft parseLabel(
       zeroRisk: strength?.zeroRisk ?? false,
       missingStrength: strength == null,
       singleFrame: vote.frames < 2,
+      // One frame means no second read to vote a misread digit away.
+      doubtful: onDrugLine.doubtful || read.doubtful || vote.frames < 2,
       config: rules.config,
     ),
     needsChoice: needsChoice,
@@ -100,12 +113,7 @@ List<LexMatch> _rankCandidates(List<String> lines, Lexicon lx, Plan? ctx) {
       offer((entry: m.entry, score: m.score + closedSetBoost));
     }
   }
-  final out = byName.values.toList()
-    ..sort((a, b) {
-      final c = b.score.compareTo(a.score);
-      return c != 0 ? c : a.entry.name.compareTo(b.entry.name);
-    });
-  return out;
+  return byName.values.toList()..sort(compareMatches);
 }
 
 /// Plan items as lexicon entries, keyed by ingredient so a label that
@@ -146,8 +154,6 @@ LexMatch? _secondDistinct(List<LexMatch> c, LexMatch top, RuleSet rules) {
   }
   return null;
 }
-
-Strength? _firstStrength(String text) => Strength.tryParse(text);
 
 String _sigText(List<String> lines) {
   for (var i = 0; i < lines.length; i++) {

@@ -1,0 +1,18 @@
+name: med_tools
+description: >-
+  B9 developer tools: seeded synthetic AVS / bottle-label OCR sets and the
+  eval harness that prints the A12 technical metrics. Synthetic data only.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  med_core:
+    path: ../packages/med_core
+  meta: ^1.16.0
+
+dev_dependencies:
+  test: ^1.25.0
+  very_good_analysis: 11.0.0

@@ -35,6 +35,32 @@ final class LexEntry {
 /// A scored lexicon hit.
 typedef LexMatch = ({LexEntry entry, double score});
 
+/// Salt / counter-ion words that are also RxNorm ingredients. On a label
+/// they usually follow the real drug ("losartan potassium", "metoprolol
+/// succinate"): after another word they are ignored, and anywhere they are
+/// demoted by [counterIonPenalty], so a misread drug name never loses to
+/// its salt.
+const Set<String> counterIons = {
+  'succinate',
+  'lactate',
+  'sodium',
+  'potassium',
+  'calcium',
+  'magnesium',
+};
+
+/// Score taken off a [counterIons] hit.
+const double counterIonPenalty = 0.15;
+
+/// Best first; on equal scores the longer name wins ("potassium chloride"
+/// over "potassium"), then alphabetical for determinism.
+int compareMatches(LexMatch a, LexMatch b) {
+  final c = b.score.compareTo(a.score);
+  if (c != 0) return c;
+  final l = b.entry.name.length.compareTo(a.entry.name.length);
+  return l != 0 ? l : a.entry.name.compareTo(b.entry.name);
+}
+
 /// Fuzzy drug-name lookup: trigram retrieval, then edit-distance scoring.
 final class Lexicon {
   /// Builds the trigram index over [entries].
@@ -73,11 +99,8 @@ final class Lexicon {
       ..sort((a, b) => b.value.compareTo(a.value));
     final scored = [
       for (final e in pool.take(60))
-        (
-          entry: _entries[e.key],
-          score: nameSimilarity(q, _entries[e.key].name),
-        ),
-    ]..sort(_byScore);
+        (entry: _entries[e.key], score: _score(q, _entries[e.key])),
+    ]..sort(compareMatches);
     return scored.take(limit).toList();
   }
 
@@ -101,6 +124,12 @@ final class Lexicon {
       for (var i = 0; i + n <= words.length; i++) {
         final window = words.sublist(i, i + n).join(' ');
         for (final m in match(window, limit: 3)) {
+          // "losartan potassium": a salt after another word is a modifier.
+          if (i > 0 &&
+              _hasLetter.hasMatch(words[i - 1]) &&
+              counterIons.contains(m.entry.name)) {
+            continue;
+          }
           final key = '${m.entry.tty}:${m.entry.name}';
           if ((best[key]?.score ?? -1) < m.score) best[key] = m;
         }
@@ -116,12 +145,14 @@ List<LexMatch> _mergeHits(List<LexMatch> hits, int limit) {
     final key = '${m.entry.tty}:${m.entry.name}';
     if ((best[key]?.score ?? -1) < m.score) best[key] = m;
   }
-  return (best.values.toList()..sort(_byScore)).take(limit).toList();
+  return (best.values.toList()..sort(compareMatches)).take(limit).toList();
 }
 
-int _byScore(LexMatch a, LexMatch b) {
-  final c = b.score.compareTo(a.score);
-  return c != 0 ? c : a.entry.name.compareTo(b.entry.name);
+final _hasLetter = RegExp('[a-z]');
+
+double _score(String query, LexEntry e) {
+  final s = nameSimilarity(query, e.name);
+  return counterIons.contains(e.name) ? s - counterIonPenalty : s;
 }
 
 LexEntry? _entryFromTsv(String line) {
