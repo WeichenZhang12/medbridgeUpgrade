@@ -6,6 +6,7 @@ library;
 
 export 'src/domain/dose_form.dart';
 export 'src/domain/enums.dart';
+export 'src/domain/med_group.dart';
 export 'src/domain/parsed_sig.dart';
 export 'src/domain/plan.dart';
 export 'src/domain/plan_item.dart';

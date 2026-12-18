@@ -17,7 +17,13 @@ final _patient = Patient(
   firstName: 'R. Doe',
 );
 
-PlanItemRow _item(int id, String action, String name, String sig) =>
+PlanItemRow _item(
+  int id,
+  String action,
+  String name,
+  String sig, [
+  String classIdsJson = '[]',
+]) =>
     PlanItemRow(
       id: id,
       planId: 10,
@@ -30,15 +36,16 @@ PlanItemRow _item(int id, String action, String name, String sig) =>
       sigRaw: sig,
       src: '$name 10 mg tablet',
       conf: 0.95,
+      classIdsJson: classIdsJson,
     );
 
 final _plan = PlanView(
   plan: DischargePlan(id: 10, patientId: 1, status: PlanStatus.unverified),
   items: [
-    _item(1, 'start', 'losartan', 'Take 1 tab PO daily'),
-    _item(2, 'stop', 'lisinopril', ''),
-    _item(3, 'change', 'metoprolol', 'Take 1 tab PO daily'),
-    _item(4, 'keep', 'atorvastatin', 'Take 1 tab PO QHS'),
+    _item(1, 'start', 'losartan', 'Take 1 tab PO daily', '["C09CA"]'),
+    _item(2, 'stop', 'lisinopril', '', '["C09AA"]'),
+    _item(3, 'change', 'metoprolol', 'Take 1 tab PO daily', '["C07AB"]'),
+    _item(4, 'keep', 'atorvastatin', 'Take 1 tab PO QHS', '["C10AA","C10BX"]'),
   ],
 );
 
@@ -106,7 +113,10 @@ class FakeMedRepository extends MedRepository {
 
   @override
   Future<List<ScanHistoryEntry>> history({int? patientId}) async =>
-      plan_ == null ? const [] : _history;
+      plan_ == null ? const [] : history_;
+
+  /// Scan history served while a plan exists.
+  List<ScanHistoryEntry> history_ = _history;
 
   @override
   Future<List<ScheduleView>> schedule({int? patientId}) async => schedule_;
@@ -189,6 +199,42 @@ void main() {
       find.widgetWithText(ListTile, 'metoprolol', skipOffstage: false),
       findsOneWidget,
     );
+  });
+
+  group('F13: My meds grouped by use', () {
+    double top(WidgetTester t, String text) =>
+        t.getTopLeft(find.text(text, skipOffstage: false).first).dy;
+
+    testWidgets('red first, then plain-language groups', (t) async {
+      t.view
+        ..physicalSize = const Size(800, 4000)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await pumpScreen(
+        t,
+        const MyMedsScreen(),
+        FakeMedRepository(plan_: _plan),
+      );
+      // The red lisinopril result keeps its place at the top (A13.2 #2).
+      expect(find.text('1 medicine needs attention'), findsOneWidget);
+      expect(find.text('Blood pressure'), findsOneWidget);
+      expect(find.text('Cholesterol'), findsOneWidget);
+      expect(find.textContaining('often used for'), findsOneWidget);
+      expect(top(t, 'lisinopril'), lessThan(top(t, 'Blood pressure')));
+      expect(top(t, 'Blood pressure'), lessThan(top(t, 'losartan')));
+      expect(top(t, 'metoprolol'), lessThan(top(t, 'Cholesterol')));
+      expect(top(t, 'Cholesterol'), lessThan(top(t, 'atorvastatin')));
+    });
+
+    testWidgets('no red results: no attention list', (t) async {
+      await pumpScreen(
+        t,
+        const MyMedsScreen(),
+        FakeMedRepository(plan_: _plan)..history_ = const [],
+      );
+      expect(find.textContaining('need attention'), findsNothing);
+      expect(find.textContaining('needs attention'), findsNothing);
+    });
   });
 
   testWidgets('Questions marks auto items and shows care-team answers', (

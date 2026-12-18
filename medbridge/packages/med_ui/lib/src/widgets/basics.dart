@@ -323,3 +323,46 @@ class CaregiverBanner extends StatelessWidget {
     );
   }
 }
+
+/// A list section heading: glyph + words, announced as a heading. Used for
+/// the medicine groups (F13) and the "needs attention" list.
+class SectionHeader extends StatelessWidget {
+  /// Creates a section header. [color] tints the glyph (brand by default).
+  const SectionHeader({
+    required this.icon,
+    required this.text,
+    this.color,
+    super.key,
+  });
+
+  /// The glyph; decorative, since [text] carries the meaning.
+  final IconData icon;
+
+  /// The heading words.
+  final String text;
+
+  /// Glyph color; defaults to the brand color.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = MedDims.of(context);
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(top: d.gapS, bottom: d.gapS),
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: Icon(icon, color: color ?? MedColors.of(context).brand),
+            ),
+            SizedBox(width: d.gapS),
+            Expanded(
+              child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

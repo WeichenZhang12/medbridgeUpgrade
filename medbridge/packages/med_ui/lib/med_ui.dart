@@ -4,6 +4,7 @@ library;
 
 export 'src/l10n_delegates.dart';
 export 'src/l10n_gen/med_localizations.dart';
+export 'src/text/med_group_view.dart';
 export 'src/text/status_view.dart';
 export 'src/text/tall_man.dart';
 export 'src/theme/med_colors.dart';

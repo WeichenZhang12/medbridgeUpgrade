@@ -790,4 +790,80 @@ class MedL10nEn extends MedL10n {
 
   @override
   String get declineCareTeamSeen => 'Your care team has seen this.';
+
+  @override
+  String get groupBloodPressure => 'Blood pressure';
+
+  @override
+  String get groupHeart => 'Heart';
+
+  @override
+  String get groupWaterPills => 'Water pills (extra fluid)';
+
+  @override
+  String get groupCholesterol => 'Cholesterol';
+
+  @override
+  String get groupBloodSugar => 'Blood sugar (diabetes)';
+
+  @override
+  String get groupBloodThinner => 'Blood thinners (prevent clots)';
+
+  @override
+  String get groupPain => 'Pain';
+
+  @override
+  String get groupBreathing => 'Breathing';
+
+  @override
+  String get groupInfection => 'Infections';
+
+  @override
+  String get groupThyroid => 'Thyroid';
+
+  @override
+  String get groupSteroids => 'Steroids (calm swelling)';
+
+  @override
+  String get groupMood => 'Mood, worry and sleep';
+
+  @override
+  String get groupNerves => 'Brain and nerves';
+
+  @override
+  String get groupAllergy => 'Allergies';
+
+  @override
+  String get groupVitamins => 'Vitamins and minerals';
+
+  @override
+  String get groupBones => 'Bones';
+
+  @override
+  String get groupGout => 'Gout';
+
+  @override
+  String get groupBladder => 'Bladder and prostate';
+
+  @override
+  String get groupHormones => 'Hormones';
+
+  @override
+  String get groupImmune => 'Immune system';
+
+  @override
+  String get groupStomach => 'Stomach and bowels';
+
+  @override
+  String get groupEyes => 'Eyes';
+
+  @override
+  String get groupSkin => 'Skin';
+
+  @override
+  String get groupOther => 'Other medicines';
+
+  @override
+  String get groupNote =>
+      'Grouped by what each medicine is often used for. Yours may differ.';
 }

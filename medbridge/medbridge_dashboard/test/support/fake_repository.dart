@@ -19,8 +19,9 @@ abstract final class B10 {
     String action,
     String name,
     String strength,
-    String sig,
-  ) => PlanItemRow(
+    String sig, [
+    String classIdsJson = '[]',
+  ]) => PlanItemRow(
     id: id,
     planId: planId,
     itemKey: 'i$id',
@@ -33,20 +34,29 @@ abstract final class B10 {
     sigRaw: sig,
     src: '$name $strength tablet  $sig',
     conf: 0.95,
+    classIdsJson: classIdsJson,
   );
 
   static final items = [
-    item(1, 'start', 'losartan', '50 mg', 'Take 1 tab PO daily'),
-    item(2, 'stop', 'lisinopril', '10 mg', ''),
+    item(1, 'start', 'losartan', '50 mg', 'Take 1 tab PO daily', '["C09CA"]'),
+    item(2, 'stop', 'lisinopril', '10 mg', '', '["C09AA"]'),
     item(
       3,
       'change',
       'metoprolol succinate ER',
       '25 mg',
       'Take 1 tab PO daily',
+      '["C07AB","C07FB"]',
     ),
-    item(4, 'keep', 'atorvastatin', '40 mg', 'Take 1 tab PO QHS'),
-    item(5, 'hold', 'metformin', '500 mg', 'Take 1 tab PO BID'),
+    item(
+      4,
+      'keep',
+      'atorvastatin',
+      '40 mg',
+      'Take 1 tab PO QHS',
+      '["C10AA","C10BX"]',
+    ),
+    item(5, 'hold', 'metformin', '500 mg', 'Take 1 tab PO BID', '["A10BA"]'),
   ];
 
   static ScanHistoryEntry scan(

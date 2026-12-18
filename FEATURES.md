@@ -29,6 +29,7 @@ Test logins and invite codes are in the [README](README.md#test-logins). In deve
 | **Care team**: invite by code, remove | ✅ | Group icon in the top bar |
 | **"I don't plan to take this"**: pick a reason (side effects, cost, don't think I need it, other). The plan isn't changed; the care team gets a question, caregivers an alert, and reminders for that medicine stop. "I'll take it again" undoes it | ✅ | My meds → any medicine to take → I don't plan to take this |
 | Care team's reply to "I don't plan to take this" on the card: "please keep taking it" (with "OK, I'll take it"), or "your care team has seen this". If the pharmacist agrees, the medicine shows as Stopped | ✅ | After the dashboard responds |
+| **Medicines grouped by use**: My meds puts medicines under plain-word headings (Blood pressure, Cholesterol, Blood sugar, Blood thinners, …), worked out from each drug's ATC class. Anything that needs attention stays at the top | ✅ | My meds |
 | **Settings**: English / Español, light / dark / high-contrast theme, read-aloud speed, sign out | ✅ | Avatar in the top bar |
 | Works offline: results are worked out on the device if the server is unreachable | 🟡 | Result screen shows "You're offline…"; the encrypted on-device database isn't built yet |
 
@@ -54,6 +55,7 @@ Test logins and invite codes are in the [README](README.md#test-logins). In deve
 | Keyboard shortcuts J / K / V, compact rows, sign-out after 15 minutes idle | ✅ |
 | Answers show up in the patient app's Questions tab | ✅ |
 | Respond to a patient's "I don't plan to take this": **Ask to keep taking** (reason required), **Agree to stop** (pharmacist only; sets the plan item to Stopped), **Mark as contacted** | ✅ |
+| Plan view grouped by use (Blood pressure, Cholesterol, Blood sugar, …), same groups as the patient's My meds; each item keeps its source line beside it | ✅ |
 
 ## Safety rules (the core)
 

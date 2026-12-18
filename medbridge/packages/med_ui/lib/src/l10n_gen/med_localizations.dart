@@ -1440,6 +1440,156 @@ abstract class MedL10n {
   /// In en, this message translates to:
   /// **'Your care team has seen this.'**
   String get declineCareTeamSeen;
+
+  /// No description provided for @groupBloodPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get groupBloodPressure;
+
+  /// No description provided for @groupHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get groupHeart;
+
+  /// No description provided for @groupWaterPills.
+  ///
+  /// In en, this message translates to:
+  /// **'Water pills (extra fluid)'**
+  String get groupWaterPills;
+
+  /// No description provided for @groupCholesterol.
+  ///
+  /// In en, this message translates to:
+  /// **'Cholesterol'**
+  String get groupCholesterol;
+
+  /// No description provided for @groupBloodSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood sugar (diabetes)'**
+  String get groupBloodSugar;
+
+  /// No description provided for @groupBloodThinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood thinners (prevent clots)'**
+  String get groupBloodThinner;
+
+  /// No description provided for @groupPain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pain'**
+  String get groupPain;
+
+  /// No description provided for @groupBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get groupBreathing;
+
+  /// No description provided for @groupInfection.
+  ///
+  /// In en, this message translates to:
+  /// **'Infections'**
+  String get groupInfection;
+
+  /// No description provided for @groupThyroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Thyroid'**
+  String get groupThyroid;
+
+  /// No description provided for @groupSteroids.
+  ///
+  /// In en, this message translates to:
+  /// **'Steroids (calm swelling)'**
+  String get groupSteroids;
+
+  /// No description provided for @groupMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood, worry and sleep'**
+  String get groupMood;
+
+  /// No description provided for @groupNerves.
+  ///
+  /// In en, this message translates to:
+  /// **'Brain and nerves'**
+  String get groupNerves;
+
+  /// No description provided for @groupAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get groupAllergy;
+
+  /// No description provided for @groupVitamins.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamins and minerals'**
+  String get groupVitamins;
+
+  /// No description provided for @groupBones.
+  ///
+  /// In en, this message translates to:
+  /// **'Bones'**
+  String get groupBones;
+
+  /// No description provided for @groupGout.
+  ///
+  /// In en, this message translates to:
+  /// **'Gout'**
+  String get groupGout;
+
+  /// No description provided for @groupBladder.
+  ///
+  /// In en, this message translates to:
+  /// **'Bladder and prostate'**
+  String get groupBladder;
+
+  /// No description provided for @groupHormones.
+  ///
+  /// In en, this message translates to:
+  /// **'Hormones'**
+  String get groupHormones;
+
+  /// No description provided for @groupImmune.
+  ///
+  /// In en, this message translates to:
+  /// **'Immune system'**
+  String get groupImmune;
+
+  /// No description provided for @groupStomach.
+  ///
+  /// In en, this message translates to:
+  /// **'Stomach and bowels'**
+  String get groupStomach;
+
+  /// No description provided for @groupEyes.
+  ///
+  /// In en, this message translates to:
+  /// **'Eyes'**
+  String get groupEyes;
+
+  /// No description provided for @groupSkin.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin'**
+  String get groupSkin;
+
+  /// No description provided for @groupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other medicines'**
+  String get groupOther;
+
+  /// No description provided for @groupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouped by what each medicine is often used for. Yours may differ.'**
+  String get groupNote;
 }
 
 class _MedL10nDelegate extends LocalizationsDelegate<MedL10n> {

@@ -9,10 +9,12 @@ import '../../data/adapters.dart';
 import '../../data/app_data.dart';
 import '../decline/decline_sheet.dart';
 import '../home/state_views.dart';
+import 'med_groups.dart';
 
 /// My meds (A13.4): "4 of 6 bottles checked", status chip + scanned state,
 /// plain-language directions, the pick-up checklist (F4), and results for
-/// bottles not on the plan.
+/// bottles not on the plan. Medicines are grouped by what they are often used
+/// for (F13); red items stay first, in their own list.
 class MyMedsScreen extends ConsumerWidget {
   const MyMedsScreen({super.key});
 
@@ -25,6 +27,7 @@ class MyMedsScreen extends ConsumerWidget {
     final lang = ref.watch(settingsProvider).lang ?? core.Lang.en;
     final declines = ref.watch(declinesProvider).value ?? const <int, MedDecline>{};
     final isCaregiver = ref.watch(activePatientProvider)?.isCaregiver ?? false;
+    final ingredientClasses = ref.watch(ingredientClassesProvider);
     return plan.when(
       loading: () => const DelayedSkeleton(),
       error: (e, _) => ErrorView(error: e, onRetry: () => refreshAll(ref)),
@@ -37,11 +40,22 @@ class MyMedsScreen extends ConsumerWidget {
         final offPlan = history.where((e) => e.recon.itemKey == null || e.recon.reason.startsWith('SAME_CLASS_AS')).toList();
         final checked = p.items.where((i) => latestByItem.containsKey(i.itemKey)).length;
         final pickUp = p.items.where((i) => (i.action == 'start' || i.action == 'change') && !latestByItem.containsKey(i.itemKey)).toList();
-        // Red results sort first (A13.2 #2).
-        final items = [...p.items]..sort((a, b) {
-          int rank(PlanItemRow r) => latestByItem[r.itemKey]?.recon.sev == 'red' ? 0 : 1;
-          return rank(a).compareTo(rank(b));
-        });
+        // Red results sort first (A13.2 #2), then the rest by group (F13).
+        final layout = groupPlanItems(
+          p.items,
+          isRed: (r) => latestByItem[r.itemKey]?.recon.sev == 'red',
+          groupOf: (r) => groupOfItem(r, ingredientClasses),
+        );
+        Widget card(PlanItemRow item) => Padding(
+          padding: EdgeInsetsDirectional.only(bottom: d.gapS),
+          child: _MedCard(
+            item: item,
+            entry: latestByItem[item.itemKey],
+            lang: lang,
+            decline: declines[item.id],
+            canDecline: !isCaregiver,
+          ),
+        );
         return ListView(
           padding: EdgeInsetsDirectional.all(d.gapM),
           children: [
@@ -53,14 +67,20 @@ class MyMedsScreen extends ConsumerWidget {
             SizedBox(height: d.gapS),
             Text(l.bottlesChecked(checked, p.items.length), style: Theme.of(context).textTheme.titleLarge),
             SizedBox(height: d.gapM),
-            for (final item in items) ...[
-              _MedCard(
-                item: item,
-                entry: latestByItem[item.itemKey],
-                lang: lang,
-                decline: declines[item.id],
-                canDecline: !isCaregiver,
+            if (layout.attention.isNotEmpty) ...[
+              SectionHeader(
+                icon: core.Severity.red.icon,
+                color: MedColors.of(context).red,
+                text: l.needsAttention(layout.attention.length),
               ),
+              for (final item in layout.attention) card(item),
+              SizedBox(height: d.gapS),
+            ],
+            Text(l.groupNote, style: Theme.of(context).textTheme.bodySmall),
+            SizedBox(height: d.gapS),
+            for (final (group, list) in layout.groups) ...[
+              SectionHeader(icon: group.icon, text: group.label(l)),
+              for (final item in list) card(item),
               SizedBox(height: d.gapS),
             ],
             if (pickUp.isNotEmpty) ...[

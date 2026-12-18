@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:med_core/med_core.dart' show MedGroup, medGroupOf;
 import 'package:med_ui/med_ui.dart';
 import 'package:medbridge_client/medbridge_client.dart';
 
@@ -13,7 +14,8 @@ import 'edit_item_dialog.dart';
 import 'patient_screen.dart';
 
 /// Source lines ↔ extracted items, side by side on wide windows and
-/// stacked on narrow ones. Pharmacists can edit each item.
+/// stacked on narrow ones, grouped by use (F13). Pharmacists can edit each
+/// item.
 class PlanVerifyView extends ConsumerWidget {
   const PlanVerifyView({required this.summary, super.key});
   final PcpSummary summary;
@@ -32,6 +34,7 @@ class PlanVerifyView extends ConsumerWidget {
     ];
     final pharmacist = ref.watch(isPharmacistProvider);
     final declines = {for (final x in summary.declines) x.planItemId: x};
+    final groups = groupByUse(view.items);
     return ListView(
       padding: EdgeInsetsDirectional.all(d.gapM),
       children: [
@@ -47,13 +50,16 @@ class PlanVerifyView extends ConsumerWidget {
         ],
         SizedBox(height: d.gapM),
         const _ColumnHeadings(),
-        for (final item in view.items)
-          _ItemRow(
-            item: item,
-            patientId: summary.patient.id!,
-            editable: pharmacist,
-            decline: declines[item.id],
-          ),
+        for (final (group, items) in groups) ...[
+          SectionHeader(icon: group.icon, text: group.label(l)),
+          for (final item in items)
+            _ItemRow(
+              item: item,
+              patientId: summary.patient.id!,
+              editable: pharmacist,
+              decline: declines[item.id],
+            ),
+        ],
         if (unreadable.isNotEmpty) ...[
           SizedBox(height: d.gapL),
           Text(
@@ -65,6 +71,20 @@ class PlanVerifyView extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Plan items by use (F13), groups in [MedGroup] order, plan order kept
+/// inside each group; empty groups are left out. Display only.
+List<(MedGroup, List<PlanItemRow>)> groupByUse(List<PlanItemRow> items) {
+  final byGroup = <MedGroup, List<PlanItemRow>>{};
+  for (final i in items) {
+    final classes = [for (final c in jsonDecode(i.classIdsJson) as List) '$c'];
+    (byGroup[medGroupOf(classes)] ??= []).add(i);
+  }
+  return [
+    for (final g in MedGroup.values)
+      if (byGroup[g] case final list?) (g, list),
+  ];
 }
 
 class _ColumnHeadings extends StatelessWidget {

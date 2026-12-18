@@ -793,4 +793,80 @@ class MedL10nEs extends MedL10n {
 
   @override
   String get declineCareTeamSeen => 'Su equipo de salud ya vio esto.';
+
+  @override
+  String get groupBloodPressure => 'Presión arterial';
+
+  @override
+  String get groupHeart => 'Corazón';
+
+  @override
+  String get groupWaterPills => 'Pastillas para el agua (exceso de líquido)';
+
+  @override
+  String get groupCholesterol => 'Colesterol';
+
+  @override
+  String get groupBloodSugar => 'Azúcar en la sangre (diabetes)';
+
+  @override
+  String get groupBloodThinner => 'Anticoagulantes (evitan coágulos)';
+
+  @override
+  String get groupPain => 'Dolor';
+
+  @override
+  String get groupBreathing => 'Respiración';
+
+  @override
+  String get groupInfection => 'Infecciones';
+
+  @override
+  String get groupThyroid => 'Tiroides';
+
+  @override
+  String get groupSteroids => 'Esteroides (calman la inflamación)';
+
+  @override
+  String get groupMood => 'Ánimo, preocupación y sueño';
+
+  @override
+  String get groupNerves => 'Cerebro y nervios';
+
+  @override
+  String get groupAllergy => 'Alergias';
+
+  @override
+  String get groupVitamins => 'Vitaminas y minerales';
+
+  @override
+  String get groupBones => 'Huesos';
+
+  @override
+  String get groupGout => 'Gota';
+
+  @override
+  String get groupBladder => 'Vejiga y próstata';
+
+  @override
+  String get groupHormones => 'Hormonas';
+
+  @override
+  String get groupImmune => 'Sistema inmunitario';
+
+  @override
+  String get groupStomach => 'Estómago e intestinos';
+
+  @override
+  String get groupEyes => 'Ojos';
+
+  @override
+  String get groupSkin => 'Piel';
+
+  @override
+  String get groupOther => 'Otras medicinas';
+
+  @override
+  String get groupNote =>
+      'Agrupadas según su uso más común. La suya puede ser distinta.';
 }

@@ -72,18 +72,35 @@ void main() {
     final repo = await pumpDashboard(t);
     await openRDoe(t);
     expect(find.text('Allergies: penicillin'), findsOneWidget);
+    expect(find.textContaining('losartan'), findsWidgets);
     await t.scrollUntilVisible(
       find.text('Follow up with Dr. Lee in 1 week'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Follow up with Dr. Lee in 1 week'), findsOneWidget);
-    expect(find.textContaining('losartan'), findsWidgets);
     await t.tap(find.widgetWithText(FilledButton, 'Verify'));
     await t.pumpAndSettle();
     expect(repo.planStatus, PlanStatus.verified);
     expect(find.text('Checked by a pharmacist'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Verify'), findsNothing);
+  });
+
+  testWidgets('the plan is grouped by use (F13)', (t) async {
+    await pumpDashboard(t, size: const Size(1280, 3000));
+    await openRDoe(t);
+    double top(String text) =>
+        t.getTopLeft(find.textContaining(text).first).dy;
+    expect(find.text('Blood pressure'), findsOneWidget);
+    expect(find.text('Cholesterol'), findsOneWidget);
+    expect(find.text('Blood sugar (diabetes)'), findsOneWidget);
+    // Group order, with plan order kept inside a group.
+    expect(top('Blood pressure'), lessThan(top('— losartan')));
+    expect(top('— losartan'), lessThan(top('— lisinopril')));
+    expect(top('— metoprolol'), lessThan(top('Cholesterol')));
+    expect(top('Cholesterol'), lessThan(top('— atorvastatin')));
+    expect(top('— atorvastatin'), lessThan(top('Blood sugar (diabetes)')));
+    expect(top('Blood sugar (diabetes)'), lessThan(top('— metformin')));
   });
 
   testWidgets('a patient decline (F12) shows on the list and the plan', (
