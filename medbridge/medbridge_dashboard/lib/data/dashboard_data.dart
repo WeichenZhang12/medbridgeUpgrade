@@ -98,6 +98,17 @@ class DashboardActions {
     await _repo.answer(questionId, text);
     _refresh(patientId: patientId);
   }
+
+  /// F12: `keep_taking`, `agree_stop` (pharmacist) or `contacted`.
+  Future<void> respondDecline(
+    int patientId,
+    int declineId,
+    String response, {
+    String? note,
+  }) async {
+    await _repo.respondDecline(declineId, response, note: note);
+    _refresh(patientId: patientId);
+  }
 }
 
 final actionsProvider = Provider<DashboardActions>(DashboardActions.new);

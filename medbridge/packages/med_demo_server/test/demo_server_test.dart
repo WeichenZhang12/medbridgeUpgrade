@@ -321,6 +321,64 @@ void main() {
     });
   });
 
+  group('F12 care-team response matches the server', () {
+    test('keep taking: reason required, answered, decline stands', () async {
+      final c = await _signIn(server, 'rdoe@medbridge.test');
+      final atorva = (await c.plan.get())!.items.firstWhere(
+        (i) => i.itemKey == 'atorvastatin',
+      );
+      final d = await c.schedule.decline(atorva.id!, 'not_needed');
+      final clin = await _signIn(server, 'clinician@medbridge.test');
+      await expectLater(
+        clin.dashboard.respondDecline(d.id!, 'keep_taking', note: ' '),
+        throwsA(isA<AccessDeniedException>()),
+      );
+      await expectLater(
+        clin.dashboard.respondDecline(d.id!, 'agree_stop'),
+        throwsA(isA<AccessDeniedException>()),
+      );
+      final r = await clin.dashboard.respondDecline(
+        d.id!,
+        'keep_taking',
+        note: 'It protects your heart.',
+      );
+      expect((r.response, r.closedAt), ('keep_taking', null));
+      final q = (await c.questions.list()).firstWhere(
+        (q) => q.id == d.questionId,
+      );
+      expect(q.answer, 'It protects your heart.');
+      final mine = await c.schedule.declines();
+      expect(mine.single.response, 'keep_taking');
+      final ph = await _signIn(server, 'pharmacist@medbridge.test');
+      final rdoe = (await ph.dashboard.patients()).firstWhere(
+        (p) => p.firstName == 'R.',
+      );
+      expect(rdoe.declinedCount, 0);
+    });
+
+    test('agree to stop: plan says Stop and the decline closes', () async {
+      final c = await _signIn(server, 'rdoe@medbridge.test');
+      final losartan = (await c.plan.get())!.items.firstWhere(
+        (i) => i.itemKey == 'losartan',
+      );
+      final d = await c.schedule.decline(losartan.id!, 'side_effects');
+      final ph = await _signIn(server, 'pharmacist@medbridge.test');
+      final r = await ph.dashboard.respondDecline(d.id!, 'agree_stop');
+      expect(r.closedAt, isNotNull);
+      final plan = (await c.plan.get())!;
+      expect(plan.items.firstWhere((i) => i.id == losartan.id).action, 'stop');
+      expect(await c.schedule.declines(), isEmpty);
+      await expectLater(
+        ph.dashboard.respondDecline(d.id!, 'contacted'),
+        throwsA(isA<AccessDeniedException>()),
+      );
+      final q = (await c.questions.list()).firstWhere(
+        (q) => q.id == d.questionId,
+      );
+      expect(q.answer, startsWith('Your care team agreed you can stop'));
+    });
+  });
+
   group('storage', () {
     test('data survives a reload, and reset re-seeds', () async {
       final c = await _signIn(server, 'rdoe@medbridge.test');

@@ -406,5 +406,34 @@
         "type": "int"
       }
     }
-  }
+  },
+  "dashAskKeepTaking": "Ask to keep taking",
+  "dashAgreeStop": "Agree to stop",
+  "dashMarkContacted": "Mark as contacted",
+  "dashKeepTakingTitle": "Ask the patient to keep taking it",
+  "dashKeepTakingField": "Why should they keep taking it? The patient sees this.",
+  "dashAgreeStopTitle": "Stop this medicine on the plan?",
+  "dashAgreeStopBody": "The plan will say Stopped and the patient will be told.",
+  "dashNoteOptional": "Note for the patient (optional)",
+  "dashSend": "Send",
+  "dashResponseKeep": "Care team asked to keep taking: {note}",
+  "@dashResponseKeep": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "dashResponseContacted": "Care team marked this as contacted",
+  "dashResponded": "Response sent.",
+  "declineCareTeamKeep": "Your care team asks you to keep taking this: {note}",
+  "@declineCareTeamKeep": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "declineAcceptKeep": "OK, I'll take it",
+  "declineCareTeamSeen": "Your care team has seen this."
 }

@@ -153,3 +153,16 @@ String declineQuestionText(String medName, String reason, String? note) {
   return 'I don\'t plan to take "$medName" $why$extra. '
       'What should I do?';
 }
+
+/// The care team's answer to an F12 Question (port of
+/// `DeclineService.answerText`).
+String declineAnswerText(String response, String? note) {
+  final extra = note == null ? '' : ' $note';
+  return switch (response) {
+    'keep_taking' => note ?? '',
+    'agree_stop' =>
+      'Your care team agreed you can stop this medicine. '
+          'It is now marked Stopped on your plan.$extra',
+    _ => 'Your care team has seen this.$extra',
+  };
+}

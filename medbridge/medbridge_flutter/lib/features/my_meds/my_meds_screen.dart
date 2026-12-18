@@ -136,7 +136,8 @@ class _MedCard extends ConsumerWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
                     icon: const Icon(Icons.undo),
-                    label: Text(l.declineUndo),
+                    // The care team asked to keep taking it: agreeing undoes the decline.
+                    label: Text(decline!.response == 'keep_taking' ? l.declineAcceptKeep : l.declineUndo),
                     onPressed: () => undoDecline(context, ref, decline!),
                   ),
                 ),
@@ -166,14 +167,43 @@ class _DeclinedNotice extends StatelessWidget {
     final l = MedL10n.of(context);
     final d = MedDims.of(context);
     final c = MedColors.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // F12 care-team response, shown under the patient's own notice.
+    final response = switch (decline.response) {
+      'keep_taking' => l.declineCareTeamKeep(decline.responseNote ?? ''),
+      'contacted' => [l.declineCareTeamSeen, ?decline.responseNote].join(' '),
+      _ => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(Icons.do_not_disturb_on_outlined, color: c.amber),
-        SizedBox(width: d.gapS),
-        Expanded(
-          child: Text('${l.declinedNotice}\n${l.declinedReason(declineReasonLabel(decline.reason, l))}'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.do_not_disturb_on_outlined, color: c.amber),
+            SizedBox(width: d.gapS),
+            Expanded(
+              child: Text('${l.declinedNotice}\n${l.declinedReason(declineReasonLabel(decline.reason, l))}'),
+            ),
+          ],
         ),
+        if (response != null) ...[
+          SizedBox(height: d.gapS),
+          Container(
+            padding: EdgeInsetsDirectional.all(d.gapS),
+            decoration: BoxDecoration(
+              color: c.infoContainer,
+              borderRadius: BorderRadius.circular(d.radius),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.forum_outlined, color: c.info),
+                SizedBox(width: d.gapS),
+                Expanded(child: Text(response)),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }

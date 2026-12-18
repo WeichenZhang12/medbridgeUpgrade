@@ -289,6 +289,35 @@ void main() {
       expect(find.text('Reminders are back on.'), findsOneWidget);
     });
 
+    testWidgets('the care team asks to keep taking it; "OK" undoes', (
+      t,
+    ) async {
+      final repo = FakeMedRepository(
+        plan_: _plan,
+        declines: [
+          declined(4, 'not_needed').copyWith(
+            response: 'keep_taking',
+            responseNote: 'It protects your heart.',
+          ),
+        ],
+      );
+      await pumpScreen(t, const MyMedsScreen(), repo);
+      final ok = find.text("OK, I'll take it");
+      await t.scrollUntilVisible(ok, 200);
+      expect(
+        find.text(
+          'Your care team asks you to keep taking this: It protects your heart.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text("I'll take it again"), findsNothing);
+      await t.ensureVisible(ok);
+      await t.pumpAndSettle();
+      await t.tap(ok);
+      await t.pumpAndSettle();
+      expect(repo.declines_, isEmpty);
+    });
+
     testWidgets('caregivers see it read-only', (t) async {
       final repo = FakeMedRepository(
         plan_: _plan,

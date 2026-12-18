@@ -1350,6 +1350,96 @@ abstract class MedL10n {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 medicine declined} other{{count} medicines declined}}'**
   String dashDeclinedCount(int count);
+
+  /// No description provided for @dashAskKeepTaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to keep taking'**
+  String get dashAskKeepTaking;
+
+  /// No description provided for @dashAgreeStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to stop'**
+  String get dashAgreeStop;
+
+  /// No description provided for @dashMarkContacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as contacted'**
+  String get dashMarkContacted;
+
+  /// No description provided for @dashKeepTakingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the patient to keep taking it'**
+  String get dashKeepTakingTitle;
+
+  /// No description provided for @dashKeepTakingField.
+  ///
+  /// In en, this message translates to:
+  /// **'Why should they keep taking it? The patient sees this.'**
+  String get dashKeepTakingField;
+
+  /// No description provided for @dashAgreeStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this medicine on the plan?'**
+  String get dashAgreeStopTitle;
+
+  /// No description provided for @dashAgreeStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan will say Stopped and the patient will be told.'**
+  String get dashAgreeStopBody;
+
+  /// No description provided for @dashNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the patient (optional)'**
+  String get dashNoteOptional;
+
+  /// No description provided for @dashSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get dashSend;
+
+  /// No description provided for @dashResponseKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Care team asked to keep taking: {note}'**
+  String dashResponseKeep(String note);
+
+  /// No description provided for @dashResponseContacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Care team marked this as contacted'**
+  String get dashResponseContacted;
+
+  /// No description provided for @dashResponded.
+  ///
+  /// In en, this message translates to:
+  /// **'Response sent.'**
+  String get dashResponded;
+
+  /// No description provided for @declineCareTeamKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Your care team asks you to keep taking this: {note}'**
+  String declineCareTeamKeep(String note);
+
+  /// No description provided for @declineAcceptKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, I\'ll take it'**
+  String get declineAcceptKeep;
+
+  /// No description provided for @declineCareTeamSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your care team has seen this.'**
+  String get declineCareTeamSeen;
 }
 
 class _MedL10nDelegate extends LocalizationsDelegate<MedL10n> {

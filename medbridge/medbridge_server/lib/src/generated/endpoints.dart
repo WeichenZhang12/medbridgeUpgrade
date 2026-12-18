@@ -593,6 +593,37 @@ class Endpoints extends _is.EndpointDispatch {
                     params['note'],
                   ),
         ),
+        'respondDecline': _is.MethodConnector(
+          name: 'respondDecline',
+          params: {
+            'declineId': _is.ParameterDescription(
+              name: 'declineId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'response': _is.ParameterDescription(
+              name: 'response',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'note': _is.ParameterDescription(
+              name: 'note',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['dashboard'] as _ibmx856o.DashboardEndpoint)
+                  .respondDecline(
+                    session,
+                    params['declineId'],
+                    params['response'],
+                    note: params['note'],
+                  ),
+        ),
       },
     );
     connectors['patient'] = _is.EndpointConnector(

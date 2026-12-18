@@ -742,4 +742,55 @@ class MedL10nEs extends MedL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get dashAskKeepTaking => 'Pedir que siga tomándola';
+
+  @override
+  String get dashAgreeStop => 'Aceptar suspenderla';
+
+  @override
+  String get dashMarkContacted => 'Marcar como contactado';
+
+  @override
+  String get dashKeepTakingTitle => 'Pedir al paciente que siga tomándola';
+
+  @override
+  String get dashKeepTakingField =>
+      '¿Por qué debe seguir tomándola? El paciente verá esto.';
+
+  @override
+  String get dashAgreeStopTitle => '¿Suspender esta medicina en el plan?';
+
+  @override
+  String get dashAgreeStopBody =>
+      'El plan dirá Suspendida y se avisará al paciente.';
+
+  @override
+  String get dashNoteOptional => 'Nota para el paciente (opcional)';
+
+  @override
+  String get dashSend => 'Enviar';
+
+  @override
+  String dashResponseKeep(String note) {
+    return 'El equipo pidió que siga tomándola: $note';
+  }
+
+  @override
+  String get dashResponseContacted => 'El equipo marcó esto como contactado';
+
+  @override
+  String get dashResponded => 'Respuesta enviada.';
+
+  @override
+  String declineCareTeamKeep(String note) {
+    return 'Su equipo de salud le pide que siga tomándola: $note';
+  }
+
+  @override
+  String get declineAcceptKeep => 'Está bien, la voy a tomar';
+
+  @override
+  String get declineCareTeamSeen => 'Su equipo de salud ya vio esto.';
 }

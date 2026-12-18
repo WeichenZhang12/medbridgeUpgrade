@@ -23,6 +23,11 @@ abstract class MedDecline
     this.questionId,
     DateTime? createdAt,
     this.undoneAt,
+    this.response,
+    this.responseNote,
+    this.respondedBy,
+    this.respondedAt,
+    this.closedAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
   factory MedDecline({
@@ -34,6 +39,11 @@ abstract class MedDecline
     int? questionId,
     DateTime? createdAt,
     DateTime? undoneAt,
+    String? response,
+    String? responseNote,
+    _isc.UuidValue? respondedBy,
+    DateTime? respondedAt,
+    DateTime? closedAt,
   }) = _MedDeclineImpl;
 
   factory MedDecline.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -50,6 +60,21 @@ abstract class MedDecline
       undoneAt: jsonSerialization['undoneAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['undoneAt']),
+      response: jsonSerialization['response'] as String?,
+      responseNote: jsonSerialization['responseNote'] as String?,
+      respondedBy: jsonSerialization['respondedBy'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(
+              jsonSerialization['respondedBy'],
+            ),
+      respondedAt: jsonSerialization['respondedAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(
+              jsonSerialization['respondedAt'],
+            ),
+      closedAt: jsonSerialization['closedAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['closedAt']),
     );
   }
 
@@ -72,6 +97,16 @@ abstract class MedDecline
 
   DateTime? undoneAt;
 
+  String? response;
+
+  String? responseNote;
+
+  _isc.UuidValue? respondedBy;
+
+  DateTime? respondedAt;
+
+  DateTime? closedAt;
+
   /// Returns a shallow copy of this [MedDecline]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -84,6 +119,11 @@ abstract class MedDecline
     int? questionId,
     DateTime? createdAt,
     DateTime? undoneAt = const _isc.$UndefinedDateTime(),
+    String? response,
+    String? responseNote,
+    _isc.UuidValue? respondedBy = const _isc.$UndefinedUuidValue(),
+    DateTime? respondedAt = const _isc.$UndefinedDateTime(),
+    DateTime? closedAt = const _isc.$UndefinedDateTime(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -97,6 +137,11 @@ abstract class MedDecline
       if (questionId != null) 'questionId': questionId,
       'createdAt': createdAt.toJson(),
       if (undoneAt != null) 'undoneAt': undoneAt?.toJson(),
+      if (response != null) 'response': response,
+      if (responseNote != null) 'responseNote': responseNote,
+      if (respondedBy != null) 'respondedBy': respondedBy?.toJson(),
+      if (respondedAt != null) 'respondedAt': respondedAt?.toJson(),
+      if (closedAt != null) 'closedAt': closedAt?.toJson(),
     };
   }
 
@@ -112,6 +157,11 @@ abstract class MedDecline
       if (questionId != null) 'questionId': questionId,
       'createdAt': createdAt.toJson(),
       if (undoneAt != null) 'undoneAt': undoneAt?.toJson(),
+      if (response != null) 'response': response,
+      if (responseNote != null) 'responseNote': responseNote,
+      if (respondedBy != null) 'respondedBy': respondedBy?.toJson(),
+      if (respondedAt != null) 'respondedAt': respondedAt?.toJson(),
+      if (closedAt != null) 'closedAt': closedAt?.toJson(),
     };
   }
 
@@ -133,6 +183,11 @@ class _MedDeclineImpl extends MedDecline {
     int? questionId,
     DateTime? createdAt,
     DateTime? undoneAt,
+    String? response,
+    String? responseNote,
+    _isc.UuidValue? respondedBy,
+    DateTime? respondedAt,
+    DateTime? closedAt,
   }) : super._(
          id: id,
          patientId: patientId,
@@ -142,6 +197,11 @@ class _MedDeclineImpl extends MedDecline {
          questionId: questionId,
          createdAt: createdAt,
          undoneAt: undoneAt,
+         response: response,
+         responseNote: responseNote,
+         respondedBy: respondedBy,
+         respondedAt: respondedAt,
+         closedAt: closedAt,
        );
 
   /// Returns a shallow copy of this [MedDecline]
@@ -157,6 +217,11 @@ class _MedDeclineImpl extends MedDecline {
     Object? questionId = _Undefined,
     DateTime? createdAt,
     DateTime? undoneAt = const _isc.$UndefinedDateTime(),
+    Object? response = _Undefined,
+    Object? responseNote = _Undefined,
+    _isc.UuidValue? respondedBy = const _isc.$UndefinedUuidValue(),
+    DateTime? respondedAt = const _isc.$UndefinedDateTime(),
+    DateTime? closedAt = const _isc.$UndefinedDateTime(),
   }) {
     return MedDecline(
       id: id is int? ? id : this.id,
@@ -167,6 +232,15 @@ class _MedDeclineImpl extends MedDecline {
       questionId: questionId is int? ? questionId : this.questionId,
       createdAt: createdAt ?? this.createdAt,
       undoneAt: undoneAt is _isc.UndefinedSentinel ? this.undoneAt : undoneAt,
+      response: response is String? ? response : this.response,
+      responseNote: responseNote is String? ? responseNote : this.responseNote,
+      respondedBy: respondedBy is _isc.UndefinedSentinel
+          ? this.respondedBy
+          : respondedBy,
+      respondedAt: respondedAt is _isc.UndefinedSentinel
+          ? this.respondedAt
+          : respondedAt,
+      closedAt: closedAt is _isc.UndefinedSentinel ? this.closedAt : closedAt,
     );
   }
 }

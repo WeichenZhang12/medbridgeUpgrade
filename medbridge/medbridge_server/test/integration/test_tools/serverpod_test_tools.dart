@@ -1060,6 +1060,43 @@ class _DashboardEndpoint {
       }
     });
   }
+
+  _ida.Future<_id2flq47.MedDecline> respondDecline(
+    _ist.TestSessionBuilder sessionBuilder,
+    int declineId,
+    String response, {
+    String? note,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'dashboard',
+            method: 'respondDecline',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'dashboard',
+          methodName: 'respondDecline',
+          parameters: _ist.testObjectToJson({
+            'declineId': declineId,
+            'response': response,
+            'note': note,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_id2flq47.MedDecline>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
 }
 
 class _PatientEndpoint {

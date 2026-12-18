@@ -125,6 +125,29 @@ class FakeDashboardRepository implements DashboardRepository {
   /// Standing F12 declines ("I don't plan to take this").
   final List<MedDecline> declines = [];
 
+  /// F12 care-team responses sent: (declineId, response, note).
+  final List<(int, String, String?)> responses = [];
+
+  @override
+  Future<void> respondDecline(
+    int declineId,
+    String response, {
+    String? note,
+  }) async {
+    responses.add((declineId, response, note));
+    final i = declines.indexWhere((d) => d.id == declineId);
+    final updated = declines[i].copyWith(
+      response: response,
+      responseNote: note,
+      closedAt: response == 'agree_stop' ? DateTime.utc(2026, 12, 18) : null,
+    );
+    if (response == 'agree_stop') {
+      declines.removeAt(i);
+    } else {
+      declines[i] = updated;
+    }
+  }
+
   @override
   Listenable get authChanges => auth;
 
@@ -153,7 +176,7 @@ class FakeDashboardRepository implements DashboardRepository {
       openQuestions: questions
           .where((q) => q.status == QuestionStatus.open)
           .length,
-      declinedCount: declines.length,
+      declinedCount: declines.where((d) => d.response == null).length,
     ),
     PatientSummary(
       patientId: 2,

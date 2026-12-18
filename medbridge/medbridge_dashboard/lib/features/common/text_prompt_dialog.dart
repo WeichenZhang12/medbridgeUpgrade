@@ -2,13 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:med_ui/med_ui.dart';
 
 /// Asks for one line of text (an answer or a review note).
-/// Returns the trimmed text, or `null` when dismissed or cancelled.
+/// Returns the trimmed text, or `null` when dismissed or cancelled. With
+/// [optional], an empty field is allowed and returns `''`.
 Future<String?> promptForText(
   BuildContext context, {
   required String title,
   required String fieldLabel,
   required String confirmLabel,
   String? quote,
+  bool optional = false,
 }) {
   return showDialog<String>(
     context: context,
@@ -17,6 +19,7 @@ Future<String?> promptForText(
       fieldLabel: fieldLabel,
       confirmLabel: confirmLabel,
       contextText: quote,
+      optional: optional,
     ),
   );
 }
@@ -27,12 +30,14 @@ class _TextPromptDialog extends StatefulWidget {
     required this.fieldLabel,
     required this.confirmLabel,
     this.contextText,
+    this.optional = false,
   });
 
   final String title;
   final String fieldLabel;
   final String confirmLabel;
   final String? contextText;
+  final bool optional;
 
   @override
   State<_TextPromptDialog> createState() => _TextPromptDialogState();
@@ -50,7 +55,7 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
 
   void _submit() {
     final text = _controller.text.trim();
-    if (text.isEmpty) {
+    if (text.isEmpty && !widget.optional) {
       setState(() => _error = MedL10n.of(context).dashWriteSomething);
       return;
     }

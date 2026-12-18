@@ -488,6 +488,23 @@ class EndpointDashboard extends _isc.EndpointRef {
       'note': note,
     },
   );
+
+  /// F12: respond to a patient's "I don't plan to take this" —
+  /// `keep_taking` (reason required), `agree_stop` (pharmacist only; the
+  /// plan item becomes Stopped) or `contacted`.
+  _ida.Future<_iusasxz5.MedDecline> respondDecline(
+    int declineId,
+    String response, {
+    String? note,
+  }) => caller.callServerEndpoint<_iusasxz5.MedDecline>(
+    'dashboard',
+    'respondDecline',
+    {
+      'declineId': declineId,
+      'response': response,
+      'note': note,
+    },
+  );
 }
 
 /// The caller's own profile and preferences (A10 `patient`).

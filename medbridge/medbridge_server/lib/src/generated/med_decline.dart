@@ -24,6 +24,11 @@ abstract class MedDecline
     this.questionId,
     DateTime? createdAt,
     this.undoneAt,
+    this.response,
+    this.responseNote,
+    this.respondedBy,
+    this.respondedAt,
+    this.closedAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
   factory MedDecline({
@@ -35,6 +40,11 @@ abstract class MedDecline
     int? questionId,
     DateTime? createdAt,
     DateTime? undoneAt,
+    String? response,
+    String? responseNote,
+    _is.UuidValue? respondedBy,
+    DateTime? respondedAt,
+    DateTime? closedAt,
   }) = _MedDeclineImpl;
 
   factory MedDecline.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -51,6 +61,21 @@ abstract class MedDecline
       undoneAt: jsonSerialization['undoneAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['undoneAt']),
+      response: jsonSerialization['response'] as String?,
+      responseNote: jsonSerialization['responseNote'] as String?,
+      respondedBy: jsonSerialization['respondedBy'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(
+              jsonSerialization['respondedBy'],
+            ),
+      respondedAt: jsonSerialization['respondedAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(
+              jsonSerialization['respondedAt'],
+            ),
+      closedAt: jsonSerialization['closedAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['closedAt']),
     );
   }
 
@@ -75,6 +100,16 @@ abstract class MedDecline
 
   DateTime? undoneAt;
 
+  String? response;
+
+  String? responseNote;
+
+  _is.UuidValue? respondedBy;
+
+  DateTime? respondedAt;
+
+  DateTime? closedAt;
+
   @override
   _is.Table<int?> get table => t;
 
@@ -90,6 +125,11 @@ abstract class MedDecline
     int? questionId,
     DateTime? createdAt,
     DateTime? undoneAt = const _is.$UndefinedDateTime(),
+    String? response,
+    String? responseNote,
+    _is.UuidValue? respondedBy = const _is.$UndefinedUuidValue(),
+    DateTime? respondedAt = const _is.$UndefinedDateTime(),
+    DateTime? closedAt = const _is.$UndefinedDateTime(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -103,6 +143,11 @@ abstract class MedDecline
       if (questionId != null) 'questionId': questionId,
       'createdAt': createdAt.toJson(),
       if (undoneAt != null) 'undoneAt': undoneAt?.toJson(),
+      if (response != null) 'response': response,
+      if (responseNote != null) 'responseNote': responseNote,
+      if (respondedBy != null) 'respondedBy': respondedBy?.toJson(),
+      if (respondedAt != null) 'respondedAt': respondedAt?.toJson(),
+      if (closedAt != null) 'closedAt': closedAt?.toJson(),
     };
   }
 
@@ -118,6 +163,11 @@ abstract class MedDecline
       if (questionId != null) 'questionId': questionId,
       'createdAt': createdAt.toJson(),
       if (undoneAt != null) 'undoneAt': undoneAt?.toJson(),
+      if (response != null) 'response': response,
+      if (responseNote != null) 'responseNote': responseNote,
+      if (respondedBy != null) 'respondedBy': respondedBy?.toJson(),
+      if (respondedAt != null) 'respondedAt': respondedAt?.toJson(),
+      if (closedAt != null) 'closedAt': closedAt?.toJson(),
     };
   }
 
@@ -161,6 +211,11 @@ class _MedDeclineImpl extends MedDecline {
     int? questionId,
     DateTime? createdAt,
     DateTime? undoneAt,
+    String? response,
+    String? responseNote,
+    _is.UuidValue? respondedBy,
+    DateTime? respondedAt,
+    DateTime? closedAt,
   }) : super._(
          id: id,
          patientId: patientId,
@@ -170,6 +225,11 @@ class _MedDeclineImpl extends MedDecline {
          questionId: questionId,
          createdAt: createdAt,
          undoneAt: undoneAt,
+         response: response,
+         responseNote: responseNote,
+         respondedBy: respondedBy,
+         respondedAt: respondedAt,
+         closedAt: closedAt,
        );
 
   /// Returns a shallow copy of this [MedDecline]
@@ -185,6 +245,11 @@ class _MedDeclineImpl extends MedDecline {
     Object? questionId = _Undefined,
     DateTime? createdAt,
     DateTime? undoneAt = const _is.$UndefinedDateTime(),
+    Object? response = _Undefined,
+    Object? responseNote = _Undefined,
+    _is.UuidValue? respondedBy = const _is.$UndefinedUuidValue(),
+    DateTime? respondedAt = const _is.$UndefinedDateTime(),
+    DateTime? closedAt = const _is.$UndefinedDateTime(),
   }) {
     return MedDecline(
       id: id is int? ? id : this.id,
@@ -195,6 +260,15 @@ class _MedDeclineImpl extends MedDecline {
       questionId: questionId is int? ? questionId : this.questionId,
       createdAt: createdAt ?? this.createdAt,
       undoneAt: undoneAt is _is.UndefinedSentinel ? this.undoneAt : undoneAt,
+      response: response is String? ? response : this.response,
+      responseNote: responseNote is String? ? responseNote : this.responseNote,
+      respondedBy: respondedBy is _is.UndefinedSentinel
+          ? this.respondedBy
+          : respondedBy,
+      respondedAt: respondedAt is _is.UndefinedSentinel
+          ? this.respondedAt
+          : respondedAt,
+      closedAt: closedAt is _is.UndefinedSentinel ? this.closedAt : closedAt,
     );
   }
 }
@@ -238,6 +312,36 @@ class MedDeclineUpdateTable extends _is.UpdateTable<MedDeclineTable> {
         table.undoneAt,
         value,
       );
+
+  _is.ColumnValue<String, String> response(String? value) => _is.ColumnValue(
+    table.response,
+    value,
+  );
+
+  _is.ColumnValue<String, String> responseNote(String? value) =>
+      _is.ColumnValue(
+        table.responseNote,
+        value,
+      );
+
+  _is.ColumnValue<_is.UuidValue, _is.UuidValue> respondedBy(
+    _is.UuidValue? value,
+  ) => _is.ColumnValue(
+    table.respondedBy,
+    value,
+  );
+
+  _is.ColumnValue<DateTime, DateTime> respondedAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.respondedAt,
+        value,
+      );
+
+  _is.ColumnValue<DateTime, DateTime> closedAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.closedAt,
+        value,
+      );
 }
 
 class MedDeclineTable extends _is.Table<int?> {
@@ -272,6 +376,26 @@ class MedDeclineTable extends _is.Table<int?> {
       'undoneAt',
       this,
     );
+    response = _is.ColumnString(
+      'response',
+      this,
+    );
+    responseNote = _is.ColumnString(
+      'responseNote',
+      this,
+    );
+    respondedBy = _is.ColumnUuid(
+      'respondedBy',
+      this,
+    );
+    respondedAt = _is.ColumnDateTime(
+      'respondedAt',
+      this,
+    );
+    closedAt = _is.ColumnDateTime(
+      'closedAt',
+      this,
+    );
   }
 
   late final MedDeclineUpdateTable updateTable;
@@ -290,6 +414,16 @@ class MedDeclineTable extends _is.Table<int?> {
 
   late final _is.ColumnDateTime undoneAt;
 
+  late final _is.ColumnString response;
+
+  late final _is.ColumnString responseNote;
+
+  late final _is.ColumnUuid respondedBy;
+
+  late final _is.ColumnDateTime respondedAt;
+
+  late final _is.ColumnDateTime closedAt;
+
   @override
   List<_is.Column> get columns => [
     id,
@@ -300,6 +434,11 @@ class MedDeclineTable extends _is.Table<int?> {
     questionId,
     createdAt,
     undoneAt,
+    response,
+    responseNote,
+    respondedBy,
+    respondedAt,
+    closedAt,
   ];
 }
 

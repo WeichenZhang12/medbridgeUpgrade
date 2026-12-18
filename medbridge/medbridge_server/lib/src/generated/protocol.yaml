@@ -26,6 +26,7 @@ dashboard:
   - flagged:
   - summary:
   - resolveFlag:
+  - respondDecline:
 patient:
   - me:
   - register:

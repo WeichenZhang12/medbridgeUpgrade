@@ -209,5 +209,20 @@
   "declineUndo": "Sí la voy a tomar",
   "declineUndone": "Los recordatorios están activos otra vez.",
   "dashDeclined": "El paciente decidió no tomarla: {reason}",
-  "dashDeclinedCount": "{count, plural, =1{1 medicina rechazada} other{{count} medicinas rechazadas}}"
+  "dashDeclinedCount": "{count, plural, =1{1 medicina rechazada} other{{count} medicinas rechazadas}}",
+  "dashAskKeepTaking": "Pedir que siga tomándola",
+  "dashAgreeStop": "Aceptar suspenderla",
+  "dashMarkContacted": "Marcar como contactado",
+  "dashKeepTakingTitle": "Pedir al paciente que siga tomándola",
+  "dashKeepTakingField": "¿Por qué debe seguir tomándola? El paciente verá esto.",
+  "dashAgreeStopTitle": "¿Suspender esta medicina en el plan?",
+  "dashAgreeStopBody": "El plan dirá Suspendida y se avisará al paciente.",
+  "dashNoteOptional": "Nota para el paciente (opcional)",
+  "dashSend": "Enviar",
+  "dashResponseKeep": "El equipo pidió que siga tomándola: {note}",
+  "dashResponseContacted": "El equipo marcó esto como contactado",
+  "dashResponded": "Respuesta enviada.",
+  "declineCareTeamKeep": "Su equipo de salud le pide que siga tomándola: {note}",
+  "declineAcceptKeep": "Está bien, la voy a tomar",
+  "declineCareTeamSeen": "Su equipo de salud ya vio esto."
 }

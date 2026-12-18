@@ -25,6 +25,9 @@ abstract interface class DashboardRepository {
   Future<void> editItem(int itemId, PlanItemInput input);
   Future<void> resolveFlag(int reconId, String note);
   Future<void> answer(int questionId, String text);
+
+  /// F12: respond to a patient's "I don't plan to take this".
+  Future<void> respondDecline(int declineId, String response, {String? note});
   Future<void> signOut();
 }
 
@@ -86,6 +89,13 @@ class ServerDashboardRepository implements DashboardRepository {
   @override
   Future<void> answer(int questionId, String text) =>
       _client.questions.answer(questionId, text);
+
+  @override
+  Future<void> respondDecline(
+    int declineId,
+    String response, {
+    String? note,
+  }) => _client.dashboard.respondDecline(declineId, response, note: note);
 
   @override
   Future<void> signOut() => _client.auth.signOutDevice();

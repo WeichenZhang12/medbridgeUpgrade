@@ -109,6 +109,66 @@ void main() {
     );
   });
 
+  group('F12 care-team response', () {
+    final atorvaDecline = MedDecline(
+      id: 5,
+      patientId: B10.patientId,
+      planItemId: 4,
+      reason: 'not_needed',
+    );
+
+    testWidgets('pharmacist: three buttons; keep taking needs a reason', (
+      t,
+    ) async {
+      final repo = await pumpDashboard(t, declines: [atorvaDecline]);
+      await openRDoe(t);
+      expect(find.text('Ask to keep taking'), findsOneWidget);
+      expect(find.text('Agree to stop'), findsOneWidget);
+      expect(find.text('Mark as contacted'), findsOneWidget);
+      await t.ensureVisible(find.text('Ask to keep taking'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Ask to keep taking'));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(FilledButton, 'Send'));
+      await t.pumpAndSettle();
+      expect(find.text('Write something first.'), findsOneWidget);
+      expect(repo.responses, isEmpty);
+      await t.enterText(find.byType(TextField).last, 'It protects your heart.');
+      await t.tap(find.widgetWithText(FilledButton, 'Send'));
+      await t.pumpAndSettle();
+      expect(repo.responses.single, (5, 'keep_taking', 'It protects your heart.'));
+      expect(
+        find.textContaining('Care team asked to keep taking: It protects your heart.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('agree to stop works with no note', (t) async {
+      final repo = await pumpDashboard(t, declines: [atorvaDecline]);
+      await openRDoe(t);
+      await t.ensureVisible(find.text('Agree to stop'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Agree to stop'));
+      await t.pumpAndSettle();
+      expect(
+        find.text('The plan will say Stopped and the patient will be told.'),
+        findsOneWidget,
+      );
+      await t.tap(find.widgetWithText(FilledButton, 'Agree to stop'));
+      await t.pumpAndSettle();
+      expect(repo.responses.single, (5, 'agree_stop', null));
+      expect(find.text('Response sent.'), findsOneWidget);
+    });
+
+    testWidgets('a clinician can respond but not agree to stop', (t) async {
+      await pumpDashboard(t, roles: ['clinician'], declines: [atorvaDecline]);
+      await openRDoe(t);
+      expect(find.text('Ask to keep taking'), findsOneWidget);
+      expect(find.text('Mark as contacted'), findsOneWidget);
+      expect(find.text('Agree to stop'), findsNothing);
+    });
+  });
+
   testWidgets('V verifies from the keyboard', (t) async {
     final repo = await pumpDashboard(t);
     await openRDoe(t);

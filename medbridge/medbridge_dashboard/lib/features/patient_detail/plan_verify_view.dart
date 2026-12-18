@@ -7,8 +7,10 @@ import 'package:medbridge_client/medbridge_client.dart';
 
 import '../../core/providers.dart';
 import '../../data/dashboard_data.dart';
+import '../common/text_prompt_dialog.dart';
 import '../shell/dashboard_shell.dart';
 import 'edit_item_dialog.dart';
+import 'patient_screen.dart';
 
 /// Source lines ↔ extracted items, side by side on wide windows and
 /// stacked on narrow ones. Pharmacists can edit each item.
@@ -167,6 +169,40 @@ class _ItemCard extends ConsumerWidget {
               if (decline!.note != null) '"${decline!.note}"',
             ].join(' — '),
           );
+    final response = switch (decline?.response) {
+      'keep_taking' => l.dashResponseKeep(decline!.responseNote ?? ''),
+      'contacted' => [
+        l.dashResponseContacted,
+        ?decline!.responseNote,
+      ].join(': '),
+      _ => null,
+    };
+    final tile = ListTile(
+      visualDensity: densityFor(ref.watch(compactRowsProvider)),
+      title: Text('${actionLabel(item.action, l)} — ${item.name}'),
+      subtitle: Text(
+        [
+          details,
+          if (lowConf) l.dashLowConfidence,
+          ?declined,
+          ?response,
+        ].join('\n'),
+      ),
+      leading: decline == null
+          ? null
+          : Icon(Icons.do_not_disturb_on_outlined, color: c.amber),
+      trailing: editable
+          ? IconButton(
+              tooltip: l.dashEditItem,
+              icon: const Icon(Icons.edit),
+              onPressed: () => showEditItemDialog(
+                context,
+                item: item,
+                patientId: patientId,
+              ),
+            )
+          : null,
+    );
     return Card(
       shape: lowConf
           ? RoundedRectangleBorder(
@@ -177,31 +213,19 @@ class _ItemCard extends ConsumerWidget {
               borderRadius: BorderRadius.circular(MedDims.of(context).radius),
             )
           : null,
-      child: ListTile(
-        visualDensity: densityFor(ref.watch(compactRowsProvider)),
-        title: Text('${actionLabel(item.action, l)} — ${item.name}'),
-        subtitle: Text(
-          [
-            details,
-            if (lowConf) l.dashLowConfidence,
-            ?declined,
-          ].join('\n'),
-        ),
-        leading: decline == null
-            ? null
-            : Icon(Icons.do_not_disturb_on_outlined, color: c.amber),
-        trailing: editable
-            ? IconButton(
-                tooltip: l.dashEditItem,
-                icon: const Icon(Icons.edit),
-                onPressed: () => showEditItemDialog(
-                  context,
-                  item: item,
+      child: decline == null
+          ? tile
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                tile,
+                _DeclineResponses(
+                  decline: decline!,
                   patientId: patientId,
+                  canStop: editable,
                 ),
-              )
-            : null,
-      ),
+              ],
+            ),
     );
   }
 }
@@ -213,3 +237,113 @@ String declineReasonLabel(String reason, MedL10n l) => switch (reason) {
   'not_needed' => l.declineReasonNotNeeded,
   _ => l.declineReasonOther,
 };
+
+/// F12 care-team response buttons on a declined item: Ask to keep taking
+/// (reason required), Agree to stop (pharmacist only; changes the plan),
+/// Mark as contacted (optional note).
+class _DeclineResponses extends ConsumerWidget {
+  const _DeclineResponses({
+    required this.decline,
+    required this.patientId,
+    required this.canStop,
+  });
+  final MedDecline decline;
+  final int patientId;
+
+  /// Only a pharmacist may agree to stop (it edits the plan).
+  final bool canStop;
+
+  Future<void> _respond(
+    BuildContext context,
+    WidgetRef ref,
+    String response, {
+    required String title,
+    required String fieldLabel,
+    required String confirmLabel,
+    String? quote,
+    bool optional = true,
+  }) async {
+    final l = MedL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final note = await promptForText(
+      context,
+      title: title,
+      fieldLabel: fieldLabel,
+      confirmLabel: confirmLabel,
+      quote: quote,
+      optional: optional,
+    );
+    if (note == null) return; // dismissed
+    try {
+      await ref
+          .read(actionsProvider)
+          .respondDecline(
+            patientId,
+            decline.id!,
+            response,
+            note: note.isEmpty ? null : note,
+          );
+      messenger.showSnackBar(SnackBar(content: Text(l.dashResponded)));
+    } on Exception catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(saveErrorText(e, l))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = MedL10n.of(context);
+    final d = MedDims.of(context);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: d.gapM,
+        end: d.gapM,
+        bottom: d.gapS,
+      ),
+      child: Wrap(
+        spacing: d.gapS,
+        runSpacing: d.gapS,
+        children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.favorite_outline),
+            label: Text(l.dashAskKeepTaking),
+            onPressed: () => _respond(
+              context,
+              ref,
+              'keep_taking',
+              title: l.dashKeepTakingTitle,
+              fieldLabel: l.dashKeepTakingField,
+              confirmLabel: l.dashSend,
+              optional: false,
+            ),
+          ),
+          if (canStop)
+            OutlinedButton.icon(
+              icon: const Icon(Icons.block),
+              label: Text(l.dashAgreeStop),
+              onPressed: () => _respond(
+                context,
+                ref,
+                'agree_stop',
+                title: l.dashAgreeStopTitle,
+                fieldLabel: l.dashNoteOptional,
+                confirmLabel: l.dashAgreeStop,
+                quote: l.dashAgreeStopBody,
+              ),
+            ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.phone_in_talk_outlined),
+            label: Text(l.dashMarkContacted),
+            onPressed: () => _respond(
+              context,
+              ref,
+              'contacted',
+              title: l.dashMarkContacted,
+              fieldLabel: l.dashNoteOptional,
+              confirmLabel: l.dashSend,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

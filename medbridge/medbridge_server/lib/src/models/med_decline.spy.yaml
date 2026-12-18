@@ -1,6 +1,7 @@
 # The patient's own report that they don't plan to take a plan item (F12).
-# Never changes the plan: the care team is told and decides. While it stands
-# (undoneAt == null) the item's reminders and missed-dose alerts are off.
+# Never changes the plan by itself: the care team is told and decides. While
+# it stands (undoneAt == null && closedAt == null) the item's reminders and
+# missed-dose alerts are off. The care team's latest response is kept here.
 class: MedDecline
 table: med_decline
 fields:
@@ -11,6 +12,11 @@ fields:
   questionId: int?
   createdAt: DateTime, default=now
   undoneAt: DateTime?
+  response: String?       # keep_taking|agree_stop|contacted
+  responseNote: String?
+  respondedBy: UuidValue?
+  respondedAt: DateTime?
+  closedAt: DateTime?     # set by agree_stop: the plan now says Stop
 indexes:
   med_decline_item_idx:
     fields: planItemId

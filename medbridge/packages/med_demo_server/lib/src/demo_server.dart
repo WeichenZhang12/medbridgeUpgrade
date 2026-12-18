@@ -188,6 +188,11 @@ class DemoServer {
       ('dashboard', 'patients') => s.dashPatients(),
       ('dashboard', 'flagged') => s.dashFlagged(),
       ('dashboard', 'summary') => s.dashSummary(a['patientId'] as int),
+      ('dashboard', 'respondDecline') => s.respondDecline(
+        a['declineId'] as int,
+        a['response'] as String,
+        a['note'] as String?,
+      ),
       ('dashboard', 'resolveFlag') => s.resolveFlag(
         a['reconId'] as int,
         a['note'] as String,
@@ -574,13 +579,15 @@ class _Session {
       );
     }
     final standing = db.declines
-        .where((d) => d.planItemId == planItemId && d.undoneAt == null)
+        .where(
+          (d) =>
+              d.planItemId == planItemId &&
+              d.undoneAt == null &&
+              d.closedAt == null,
+        )
         .firstOrNull;
     if (standing != null) return standing;
-    final trimmed = note?.trim();
-    final cleanNote = trimmed == null || trimmed.isEmpty
-        ? null
-        : trimmed.substring(0, trimmed.length.clamp(0, 500));
+    final cleanNote = _cleanNote(note);
     final question = Question(
       id: db.newId(),
       patientId: patient.id!,
@@ -614,7 +621,7 @@ class _Session {
     if (row == null || row.patientId != patient.id) {
       throw AccessDeniedException(message: 'Not found.');
     }
-    if (row.undoneAt != null) return row;
+    if (row.undoneAt != null || row.closedAt != null) return row;
     final updated = upsert(
       db.declines,
       row.copyWith(undoneAt: _now()),
@@ -623,6 +630,70 @@ class _Session {
     final view = latestPlan(db, patient.id!);
     if (view != null) syncSchedules(db, view);
     return updated;
+  }
+
+  static const _declineResponses = {'keep_taking', 'agree_stop', 'contacted'};
+
+  /// Port of `DeclineService.respond`.
+  MedDecline respondDecline(int declineId, String response, String? note) {
+    requireRole(Roles.clinicianRoles);
+    final row = db.declines.where((d) => d.id == declineId).firstOrNull;
+    if (row == null) throw AccessDeniedException(message: 'Not found.');
+    requireLink(patientId: row.patientId, roles: _clinicalCareRoles);
+    if (!_declineResponses.contains(response)) {
+      throw AccessDeniedException(message: 'Choose a response.');
+    }
+    if (row.undoneAt != null || row.closedAt != null) {
+      throw AccessDeniedException(message: 'This is no longer open.');
+    }
+    final cleanNote = _cleanNote(note);
+    if (response == 'keep_taking' && cleanNote == null) {
+      throw AccessDeniedException(
+        message: 'Say why they should keep taking it.',
+      );
+    }
+    if (response == 'agree_stop') requireRole({Roles.pharmacist});
+    final now = _now();
+    if (response == 'agree_stop') {
+      final item = db.items.where((i) => i.id == row.planItemId).firstOrNull;
+      if (item == null) throw AccessDeniedException(message: 'Not found.');
+      upsert(db.items, item.copyWith(action: 'stop'), (i) => i.id);
+    }
+    final q = db.questions.where((q) => q.id == row.questionId).firstOrNull;
+    if (q != null) {
+      upsert(
+        db.questions,
+        q.copyWith(
+          status: QuestionStatus.answered,
+          answer: declineAnswerText(response, cleanNote),
+          answeredBy: uid,
+          answeredAt: now,
+        ),
+        (x) => x.id,
+      );
+    }
+    final updated = upsert(
+      db.declines,
+      row.copyWith(
+        response: response,
+        responseNote: cleanNote,
+        respondedBy: uid,
+        respondedAt: now,
+        closedAt: response == 'agree_stop' ? now : null,
+      ),
+      (d) => d.id,
+    );
+    if (response == 'agree_stop') {
+      final view = latestPlan(db, row.patientId);
+      if (view != null) syncSchedules(db, view);
+    }
+    return updated;
+  }
+
+  static String? _cleanNote(String? note) {
+    final trimmed = note?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed.substring(0, trimmed.length.clamp(0, 500));
   }
 
   List<MedDecline> declinesList(int? patientId) {
@@ -787,7 +858,10 @@ class _Session {
               )
               .length,
           lastScanAt: history.isEmpty ? null : history.first.scan.scannedAt,
-          declinedCount: activeDeclines(db, id).length,
+          declinedCount: activeDeclines(
+            db,
+            id,
+          ).where((d) => d.response == null).length,
         ),
       );
     }
@@ -895,7 +969,7 @@ PlanView? latestPlan(DemoDb db, int patientId) {
 /// `DeclineService.active`).
 List<MedDecline> activeDeclines(DemoDb db, int patientId) => [
   for (final d in db.declines)
-    if (d.patientId == patientId && d.undoneAt == null) d,
+    if (d.patientId == patientId && d.undoneAt == null && d.closedAt == null) d,
 ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
 /// Rebuilds dose schedules from the plan (port of
@@ -908,7 +982,7 @@ void syncSchedules(DemoDb db, PlanView view) {
   };
   final declined = {
     for (final d in db.declines)
-      if (d.undoneAt == null) d.planItemId,
+      if (d.undoneAt == null && d.closedAt == null) d.planItemId,
   };
   for (final row in view.items) {
     final slots = reminders[row.itemKey];

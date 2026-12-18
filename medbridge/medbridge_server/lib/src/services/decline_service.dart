@@ -15,14 +15,21 @@ abstract final class DeclineService {
   /// Plan actions a patient can decline: the ones they are meant to take.
   static const declinableActions = {'keep', 'change', 'start'};
 
+  /// Care-team responses (dashboard), as stored.
+  static const responses = {'keep_taking', 'agree_stop', 'contacted'};
+
   /// Longest note kept.
   static const maxNote = 500;
 
-  /// Standing declines for [patientId], newest first.
+  /// Standing declines for [patientId] (not undone by the patient, not
+  /// closed by "Agree to stop"), newest first.
   static Future<List<MedDecline>> active(Session session, int patientId) =>
       MedDecline.db.find(
         session,
-        where: (t) => t.patientId.equals(patientId) & t.undoneAt.equals(null),
+        where: (t) =>
+            t.patientId.equals(patientId) &
+            t.undoneAt.equals(null) &
+            t.closedAt.equals(null),
         orderBy: (t) => t.createdAt.desc(),
       );
 
@@ -34,7 +41,10 @@ abstract final class DeclineService {
     if (itemIds.isEmpty) return const {};
     final rows = await MedDecline.db.find(
       session,
-      where: (t) => t.planItemId.inSet(itemIds) & t.undoneAt.equals(null),
+      where: (t) =>
+          t.planItemId.inSet(itemIds) &
+          t.undoneAt.equals(null) &
+          t.closedAt.equals(null),
     );
     return {for (final r in rows) r.planItemId};
   }
@@ -66,13 +76,13 @@ abstract final class DeclineService {
     }
     final standing = await MedDecline.db.findFirstRow(
       session,
-      where: (t) => t.planItemId.equals(planItemId) & t.undoneAt.equals(null),
+      where: (t) =>
+          t.planItemId.equals(planItemId) &
+          t.undoneAt.equals(null) &
+          t.closedAt.equals(null),
     );
     if (standing != null) return standing;
-    final trimmed = note?.trim();
-    final cleanNote = trimmed == null || trimmed.isEmpty
-        ? null
-        : trimmed.substring(0, trimmed.length.clamp(0, maxNote));
+    final cleanNote = _clean(note);
     final saved = await session.db.transaction((tx) async {
       final question = await Question.db.insertRow(
         session,
@@ -120,7 +130,7 @@ abstract final class DeclineService {
     if (row == null || row.patientId != patient.id) {
       throw AccessDeniedException(message: 'Not found.');
     }
-    if (row.undoneAt != null) return row;
+    if (row.undoneAt != null || row.closedAt != null) return row;
     final updated = await MedDecline.db.updateRow(
       session,
       row.copyWith(undoneAt: DateTime.now().toUtc()),
@@ -129,6 +139,116 @@ abstract final class DeclineService {
     if (view != null) await PlanRepository.syncSchedules(session, view);
     await audit(session, 'write', 'med_decline.undo', declineId);
     return updated;
+  }
+
+  /// A clinician responds to a standing decline (dashboard). The latest
+  /// response wins; the linked Question is answered with it.
+  ///
+  /// - `keep_taking`: asks the patient to keep taking it (note required).
+  ///   Only the patient can undo their decline.
+  /// - `agree_stop`: pharmacist only. The item becomes Stopped on the plan
+  ///   and the decline is closed.
+  /// - `contacted`: marks it handled; the decline stays.
+  static Future<MedDecline> respond(
+    Session session,
+    int declineId,
+    String response, {
+    String? note,
+  }) async {
+    await requireRole(session, Roles.clinicianRoles);
+    final row = await MedDecline.db.findById(session, declineId);
+    if (row == null) throw AccessDeniedException(message: 'Not found.');
+    await requireLink(
+      session,
+      patientId: row.patientId,
+      roles: clinicalCareRoles,
+    );
+    if (!responses.contains(response)) {
+      throw AccessDeniedException(message: 'Choose a response.');
+    }
+    if (row.undoneAt != null || row.closedAt != null) {
+      throw AccessDeniedException(message: 'This is no longer open.');
+    }
+    final cleanNote = _clean(note);
+    if (response == 'keep_taking' && cleanNote == null) {
+      throw AccessDeniedException(
+        message: 'Say why they should keep taking it.',
+      );
+    }
+    if (response == 'agree_stop') {
+      await requireRole(session, {Roles.pharmacist});
+    }
+    final now = DateTime.now().toUtc();
+    final uid = callerId(session);
+    final updated = await session.db.transaction((tx) async {
+      if (response == 'agree_stop') {
+        final item = await PlanItemRow.db.findById(
+          session,
+          row.planItemId,
+          transaction: tx,
+        );
+        if (item == null) throw AccessDeniedException(message: 'Not found.');
+        await PlanItemRow.db.updateRow(
+          session,
+          item.copyWith(action: 'stop'),
+          transaction: tx,
+        );
+      }
+      final q = row.questionId == null
+          ? null
+          : await Question.db.findById(
+              session,
+              row.questionId!,
+              transaction: tx,
+            );
+      if (q != null) {
+        await Question.db.updateRow(
+          session,
+          q.copyWith(
+            status: QuestionStatus.answered,
+            answer: answerText(response, cleanNote),
+            answeredBy: uid,
+            answeredAt: now,
+          ),
+          transaction: tx,
+        );
+      }
+      return MedDecline.db.updateRow(
+        session,
+        row.copyWith(
+          response: response,
+          responseNote: cleanNote,
+          respondedBy: uid,
+          respondedAt: now,
+          closedAt: response == 'agree_stop' ? now : null,
+        ),
+        transaction: tx,
+      );
+    });
+    if (response == 'agree_stop') {
+      final view = await PlanRepository.latest(session, row.patientId);
+      if (view != null) await PlanRepository.syncSchedules(session, view);
+    }
+    await audit(session, 'write', 'med_decline.respond', declineId);
+    return updated;
+  }
+
+  /// The care team's answer to the linked Question. Mirrored by the demo.
+  static String answerText(String response, String? note) {
+    final extra = note == null ? '' : ' $note';
+    return switch (response) {
+      'keep_taking' => note ?? '',
+      'agree_stop' =>
+        'Your care team agreed you can stop this medicine. '
+            'It is now marked Stopped on your plan.$extra',
+      _ => 'Your care team has seen this.$extra',
+    };
+  }
+
+  static String? _clean(String? note) {
+    final trimmed = note?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed.substring(0, trimmed.length.clamp(0, maxNote));
   }
 
   /// The auto Question, in the patient's voice. Mirrored by the demo server.

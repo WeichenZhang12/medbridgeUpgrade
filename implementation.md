@@ -262,10 +262,16 @@ Linking is **patient-initiated** (invite code). Clinician accounts are created b
   - The item's reminders and missed-dose alerts stop (F5): its schedule is inactive while the decline stands.
 - The patient can undo ("I'll take it again"): reminders resume. The Question stays, so the care team keeps the history.
 - Only the patient can decline; caregivers see it read-only. Clinicians see it on the plan view and in the patient list.
+- **Care-team response** (dashboard, on the declined item; one response per decline, the latest wins):
+  - **Ask to keep taking** (any clinical role; a reason is required). The reason answers the linked Question. The patient's card shows "Your care team asks you to keep taking this: …" with "OK, I'll take it", which undoes the decline. The care team can only *ask*; it never undoes the patient's decline itself.
+  - **Agree to stop** (pharmacist only, because it changes the plan): the item becomes Stopped on the plan (same rules as `editItem`), the decline is closed, and the Question is answered (optional note).
+  - **Mark as contacted** (any clinical role; optional note): the decline stays, the Question is answered, and the patient sees "Your care team has seen this."
+  - The patient list counts only declines still waiting for a response.
 - **AC:**
   - The plan row, its action and the A8 results are unchanged by a decline.
   - Today shows the item as "You chose not to take this. Your care team was told." and no due doses for it.
-  - Every decline and undo is audit-logged.
+  - Every decline, undo and care-team response is audit-logged.
+  - Only "Agree to stop" changes the plan, and only a pharmacist can do it.
   - Same behaviour on the server and the browser-demo server (parity tests).
 
 ## A6. Medical notation
@@ -527,7 +533,7 @@ fields:
 | `schedule` | `get`, `logDose`, `decline`, `undoDecline`, `declines` (F12; `decline` / `undoDecline` patient only) |
 | `questions` | `list`, `add`, `answer`* |
 | `care` | `createInvite`, `acceptInvite`, `revoke`, `links` |
-| `dashboard` | `patients`*, `flagged`*, `summary`* |
+| `dashboard` | `patients`*, `flagged`*, `summary`*, `respondDecline`* (F12; `agree_stop` pharmacist only) |
 | `alerts` | `ack`; dispatcher = Serverpod future call every 15 min |
 
 \* clinician roles only. Every method checks `CareLink` scope; every PHI read/write writes `AuditLog`.
@@ -915,6 +921,7 @@ Both tools live in one workspace package, `medbridge/tools` (`med_tools`, Dart C
   - Today: no due doses for the item, plus a short notice.
   - EN + ES strings (ES is a draft pending translator review, as in A6.6).
 - **Dashboard:** the plan view marks declined items with the reason; the patient list shows a declined count.
+- **Care-team response:** `MedDecline` gains `response` (`keep_taking` | `agree_stop` | `contacted`), `responseNote`, `respondedBy`, `respondedAt` and `closedAt` (set by `agree_stop`), plus a migration. `dashboard.respondDecline` answers the linked Question. The dashboard gets three buttons on a declined item, and the app card shows the response ("OK, I'll take it" for `keep_taking`).
 - **Done when:** server tests (decline → Question + alert + inactive schedule; undo → active again; caregiver/clinician can't decline; pharmacist edit keeps it inactive) and demo parity tests pass; app and dashboard analyze clean and their tests pass; `tool/test_all.sh` is green.
 
 ## B10. End-to-end golden scenario + CI

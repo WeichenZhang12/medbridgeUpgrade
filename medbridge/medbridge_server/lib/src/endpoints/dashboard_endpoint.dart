@@ -50,7 +50,10 @@ class DashboardEndpoint extends Endpoint {
           amberCount: history.where((e) => unresolved(e, 'amber')).length,
           openQuestions: open,
           lastScanAt: history.isEmpty ? null : history.first.scan.scannedAt,
-          declinedCount: (await DeclineService.active(session, id)).length,
+          declinedCount: (await DeclineService.active(
+            session,
+            id,
+          )).where((d) => d.response == null).length,
         ),
       );
     }
@@ -136,4 +139,14 @@ class DashboardEndpoint extends Endpoint {
       recon!.copyWith(resolvedNote: note.trim(), resolvedBy: callerId(session)),
     );
   }
+
+  /// F12: respond to a patient's "I don't plan to take this" —
+  /// `keep_taking` (reason required), `agree_stop` (pharmacist only; the
+  /// plan item becomes Stopped) or `contacted`.
+  Future<MedDecline> respondDecline(
+    Session session,
+    int declineId,
+    String response, {
+    String? note,
+  }) => DeclineService.respond(session, declineId, response, note: note);
 }
