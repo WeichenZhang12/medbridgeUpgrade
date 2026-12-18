@@ -3,7 +3,7 @@ class: Alert
 table: alert
 fields:
   patientId: int, relation(parent=patient, onDelete=Cascade)
-  type: String         # red_result|missed_doses|missed_high_risk
+  type: String         # red_result|missed_doses|missed_high_risk|med_declined
   sev: String
   dedupeKey: String
   recipientsJson: String

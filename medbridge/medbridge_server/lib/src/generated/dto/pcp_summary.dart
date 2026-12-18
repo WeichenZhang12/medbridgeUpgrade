@@ -14,6 +14,7 @@ import 'package:medbridge_server/src/generated/protocol.dart' as _iix47o0j;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../dto/plan_view.dart' as _ie5lg4sc;
 import '../dto/scan_history_entry.dart' as _ingq81mz;
+import '../med_decline.dart' as _i2bq0odv;
 import '../patient.dart' as _ibusw2g9;
 import '../question.dart' as _iiyzbzce;
 
@@ -24,6 +25,7 @@ abstract class PcpSummary
     this.plan,
     required this.history,
     required this.questions,
+    required this.declines,
   });
 
   factory PcpSummary({
@@ -31,6 +33,7 @@ abstract class PcpSummary
     _ie5lg4sc.PlanView? plan,
     required List<_ingq81mz.ScanHistoryEntry> history,
     required List<_iiyzbzce.Question> questions,
+    required List<_i2bq0odv.MedDecline> declines,
   }) = _PcpSummaryImpl;
 
   factory PcpSummary.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -50,6 +53,9 @@ abstract class PcpSummary
       questions: _iix47o0j.Protocol().deserialize<List<_iiyzbzce.Question>>(
         jsonSerialization['questions'],
       ),
+      declines: _iix47o0j.Protocol().deserialize<List<_i2bq0odv.MedDecline>>(
+        jsonSerialization['declines'],
+      ),
     );
   }
 
@@ -61,6 +67,8 @@ abstract class PcpSummary
 
   List<_iiyzbzce.Question> questions;
 
+  List<_i2bq0odv.MedDecline> declines;
+
   /// Returns a shallow copy of this [PcpSummary]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -69,6 +77,7 @@ abstract class PcpSummary
     _ie5lg4sc.PlanView? plan = const _UndefinedPcpSummary$plan(),
     List<_ingq81mz.ScanHistoryEntry>? history,
     List<_iiyzbzce.Question>? questions,
+    List<_i2bq0odv.MedDecline>? declines,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -78,6 +87,7 @@ abstract class PcpSummary
       if (plan != null) 'plan': plan?.toJson(),
       'history': history.toJson(valueToJson: (v) => v.toJson()),
       'questions': questions.toJson(valueToJson: (v) => v.toJson()),
+      'declines': declines.toJson(valueToJson: (v) => v.toJson()),
     };
   }
 
@@ -89,6 +99,7 @@ abstract class PcpSummary
       if (plan != null) 'plan': plan?.toJsonForProtocol(),
       'history': history.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'questions': questions.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'declines': declines.toJson(valueToJson: (v) => v.toJsonForProtocol()),
     };
   }
 
@@ -109,11 +120,13 @@ class _PcpSummaryImpl extends PcpSummary {
     _ie5lg4sc.PlanView? plan,
     required List<_ingq81mz.ScanHistoryEntry> history,
     required List<_iiyzbzce.Question> questions,
+    required List<_i2bq0odv.MedDecline> declines,
   }) : super._(
          patient: patient,
          plan: plan,
          history: history,
          questions: questions,
+         declines: declines,
        );
 
   /// Returns a shallow copy of this [PcpSummary]
@@ -125,6 +138,7 @@ class _PcpSummaryImpl extends PcpSummary {
     _ie5lg4sc.PlanView? plan = const _UndefinedPcpSummary$plan(),
     List<_ingq81mz.ScanHistoryEntry>? history,
     List<_iiyzbzce.Question>? questions,
+    List<_i2bq0odv.MedDecline>? declines,
   }) {
     return PcpSummary(
       patient: patient ?? this.patient.copyWith(),
@@ -132,6 +146,7 @@ class _PcpSummaryImpl extends PcpSummary {
       history: history ?? this.history.map((e0) => e0.copyWith()).toList(),
       questions:
           questions ?? this.questions.map((e0) => e0.copyWith()).toList(),
+      declines: declines ?? this.declines.map((e0) => e0.copyWith()).toList(),
     );
   }
 }

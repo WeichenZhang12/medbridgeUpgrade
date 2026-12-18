@@ -38,6 +38,7 @@ import 'package:medbridge_client/src/protocol/dto/scan_history_entry.dart'
 import 'package:medbridge_client/src/protocol/dto/scan_input.dart' as _igf13yeg;
 import 'package:medbridge_client/src/protocol/dto/schedule_view.dart'
     as _iy3ix7sn;
+import 'package:medbridge_client/src/protocol/med_decline.dart' as _iusasxz5;
 import 'package:medbridge_client/src/protocol/patient.dart' as _igj7avxr;
 import 'package:medbridge_client/src/protocol/plan_item_row.dart' as _i3aqtgxi;
 import 'package:medbridge_client/src/protocol/question.dart' as _ile5b8en;
@@ -742,6 +743,39 @@ class EndpointSchedule extends _isc.EndpointRef {
       'state': state,
     },
   );
+
+  /// F12: the patient says they don't plan to take [planItemId]. The plan is
+  /// unchanged; the care team gets a Question and caregivers an alert, and
+  /// the item's reminders stop. Patient only.
+  _ida.Future<_iusasxz5.MedDecline> decline(
+    int planItemId,
+    String reason, {
+    String? note,
+  }) => caller.callServerEndpoint<_iusasxz5.MedDecline>(
+    'schedule',
+    'decline',
+    {
+      'planItemId': planItemId,
+      'reason': reason,
+      'note': note,
+    },
+  );
+
+  /// F12: "I'll take it again". Reminders resume. Patient only.
+  _ida.Future<_iusasxz5.MedDecline> undoDecline(int declineId) =>
+      caller.callServerEndpoint<_iusasxz5.MedDecline>(
+        'schedule',
+        'undoDecline',
+        {'declineId': declineId},
+      );
+
+  /// Standing declines for the caller or a linked patient.
+  _ida.Future<List<_iusasxz5.MedDecline>> declines({int? patientId}) =>
+      caller.callServerEndpoint<List<_iusasxz5.MedDecline>>(
+        'schedule',
+        'declines',
+        {'patientId': patientId},
+      );
 }
 
 class Modules {

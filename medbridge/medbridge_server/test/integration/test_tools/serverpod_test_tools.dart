@@ -41,6 +41,7 @@ import 'package:medbridge_server/src/generated/dto/scan_input.dart'
 import 'package:medbridge_server/src/generated/dto/schedule_view.dart'
     as _i6w934wy;
 import 'package:medbridge_server/src/generated/future_calls.dart' as _ic6u0sw1;
+import 'package:medbridge_server/src/generated/med_decline.dart' as _id2flq47;
 import 'package:medbridge_server/src/generated/patient.dart' as _i0cz5erh;
 import 'package:medbridge_server/src/generated/plan_item_row.dart' as _ikw492ut;
 import 'package:medbridge_server/src/generated/question.dart' as _iivzcrlo;
@@ -1770,6 +1771,105 @@ class _ScheduleEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_ilsaknl4.DoseEvent>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_id2flq47.MedDecline> decline(
+    _ist.TestSessionBuilder sessionBuilder,
+    int planItemId,
+    String reason, {
+    String? note,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'schedule',
+            method: 'decline',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'schedule',
+          methodName: 'decline',
+          parameters: _ist.testObjectToJson({
+            'planItemId': planItemId,
+            'reason': reason,
+            'note': note,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_id2flq47.MedDecline>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_id2flq47.MedDecline> undoDecline(
+    _ist.TestSessionBuilder sessionBuilder,
+    int declineId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'schedule',
+            method: 'undoDecline',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'schedule',
+          methodName: 'undoDecline',
+          parameters: _ist.testObjectToJson({'declineId': declineId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_id2flq47.MedDecline>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_id2flq47.MedDecline>> declines(
+    _ist.TestSessionBuilder sessionBuilder, {
+    int? patientId,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'schedule',
+            method: 'declines',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'schedule',
+          methodName: 'declines',
+          parameters: _ist.testObjectToJson({'patientId': patientId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_id2flq47.MedDecline>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

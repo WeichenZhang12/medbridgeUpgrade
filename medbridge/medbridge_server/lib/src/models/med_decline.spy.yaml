@@ -1,0 +1,18 @@
+# The patient's own report that they don't plan to take a plan item (F12).
+# Never changes the plan: the care team is told and decides. While it stands
+# (undoneAt == null) the item's reminders and missed-dose alerts are off.
+class: MedDecline
+table: med_decline
+fields:
+  patientId: int, relation(parent=patient, onDelete=Cascade)
+  planItemId: int, relation(parent=plan_item, onDelete=Cascade)
+  reason: String       # side_effects|cost|not_needed|other
+  note: String?
+  questionId: int?
+  createdAt: DateTime, default=now
+  undoneAt: DateTime?
+indexes:
+  med_decline_item_idx:
+    fields: planItemId
+  med_decline_patient_idx:
+    fields: patientId

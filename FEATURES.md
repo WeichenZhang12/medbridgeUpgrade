@@ -27,6 +27,7 @@ Test logins and invite codes are in the [README](README.md#test-logins). In deve
 | **Questions**: auto-added ones ("Added for you"), add your own, answers from the care team | ✅ | Questions tab |
 | **Share with my doctor**: one-page PDF | ✅ | Questions → Share with my doctor |
 | **Care team**: invite by code, remove | ✅ | Group icon in the top bar |
+| **"I don't plan to take this"**: pick a reason (side effects, cost, don't think I need it, other). The plan isn't changed; the care team gets a question, caregivers an alert, and reminders for that medicine stop. "I'll take it again" undoes it | ✅ | My meds → any medicine to take → I don't plan to take this |
 | **Settings**: English / Español, light / dark / high-contrast theme, read-aloud speed, sign out | ✅ | Avatar in the top bar |
 | Works offline: results are worked out on the device if the server is unreachable | 🟡 | Result screen shows "You're offline…"; the encrypted on-device database isn't built yet |
 

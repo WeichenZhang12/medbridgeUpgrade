@@ -78,6 +78,16 @@ class MedRepository {
   Future<DoseEvent> logDose(int scheduleId, DateTime dueAt, DoseState s) =>
       _client.schedule.logDose(scheduleId, dueAt, s);
 
+  // F12: "I don't plan to take this" ---------------------------------------
+  Future<MedDecline> decline(int planItemId, String reason, {String? note}) =>
+      _client.schedule.decline(planItemId, reason, note: note);
+
+  Future<MedDecline> undoDecline(int declineId) =>
+      _client.schedule.undoDecline(declineId);
+
+  Future<List<MedDecline>> declines({int? patientId}) =>
+      _client.schedule.declines(patientId: patientId);
+
   // Questions -------------------------------------------------------------
   Future<List<Question>> questions({int? patientId}) =>
       _client.questions.list(patientId: patientId);

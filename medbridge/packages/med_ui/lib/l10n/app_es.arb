@@ -193,5 +193,21 @@
   "scanPhotoHint": "Tome una foto cercana y nítida de la etiqueta con buena luz. El texto leído aparece abajo: revíselo y corrija lo que esté mal antes de continuar.",
   "scanReading": "Leyendo la etiqueta…",
   "scanPhotoFailed": "No se pudo leer la etiqueta. Pruebe una foto más cercana con buena luz, o escríbala.",
-  "@@x-status": "draft pending medical-translator review"
+  "@@x-status": "draft pending medical-translator review",
+  "declineButton": "No pienso tomar esta medicina",
+  "declineTitle": "¿Por qué no piensa tomarla?",
+  "declineReasonSideEffects": "Efectos secundarios",
+  "declineReasonCost": "Cuesta demasiado",
+  "declineReasonNotNeeded": "Creo que no la necesito",
+  "declineReasonOther": "Otra razón",
+  "declineNoteHint": "¿Algo más para su equipo de salud? (opcional)",
+  "declineCaution": "Algunas medicinas no se deben dejar de golpe. Avisaremos a su equipo de salud y se pondrán en contacto con usted.",
+  "declineConfirm": "Avisar a mi equipo de salud",
+  "declineSaved": "Su equipo de salud fue avisado.",
+  "declinedNotice": "Usted decidió no tomar esta medicina. Su equipo de salud fue avisado.",
+  "declinedReason": "Razón: {reason}",
+  "declineUndo": "Sí la voy a tomar",
+  "declineUndone": "Los recordatorios están activos otra vez.",
+  "dashDeclined": "El paciente decidió no tomarla: {reason}",
+  "dashDeclinedCount": "{count, plural, =1{1 medicina rechazada} other{{count} medicinas rechazadas}}"
 }

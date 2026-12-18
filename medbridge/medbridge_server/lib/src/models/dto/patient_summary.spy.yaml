@@ -9,3 +9,4 @@ fields:
   amberCount: int
   openQuestions: int
   lastScanAt: DateTime?
+  declinedCount: int, default=0

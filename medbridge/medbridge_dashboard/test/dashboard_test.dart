@@ -15,11 +15,14 @@ Future<FakeDashboardRepository> pumpDashboard(
   List<String> roles = const ['pharmacist'],
   Size size = const Size(1280, 900),
   bool failMe = false,
+  List<MedDecline> declines = const [],
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final repo = FakeDashboardRepository(roles: roles)..failMe = failMe;
+  final repo = FakeDashboardRepository(roles: roles)
+    ..failMe = failMe
+    ..declines.addAll(declines);
   await t.pumpWidget(
     ProviderScope(
       retry: (_, _) => null, // as in bootstrap()
@@ -81,6 +84,29 @@ void main() {
     expect(repo.planStatus, PlanStatus.verified);
     expect(find.text('Checked by a pharmacist'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Verify'), findsNothing);
+  });
+
+  testWidgets('a patient decline (F12) shows on the list and the plan', (
+    t,
+  ) async {
+    await pumpDashboard(
+      t,
+      declines: [
+        MedDecline(
+          id: 5,
+          patientId: B10.patientId,
+          planItemId: 4,
+          reason: 'side_effects',
+          note: 'dizzy',
+        ),
+      ],
+    );
+    expect(find.textContaining('1 medicine declined'), findsOneWidget);
+    await openRDoe(t);
+    expect(
+      find.textContaining('Patient chose not to take this: Side effects — "dizzy"'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('V verifies from the keyboard', (t) async {

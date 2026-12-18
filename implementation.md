@@ -89,6 +89,7 @@ Read CLAUDE.md, implementation.md and docs/progress.md, then continue Part B fro
 | B7 App | `scaffold-feature-module`, `flutter-architecture`, `app-startup-and-bootstrap`, `state-management-riverpod`, `widget-composition`, `navigation-and-routing`, `forms-and-input`, `ui-states-and-feedback`, `persistence-drift`, `run-migration`, `service-boundary-and-native`, `local-notifications-scheduler`, `data-export-and-restore`, `flutter-performance`, `run-codegen` |
 | B8 Dashboard | `adaptive-layout`, `navigation-and-routing`, `ui-states-and-feedback` |
 | B9 Tools | `seeded-determinism-and-golden-vectors`, `testing-strategy` |
+| B9.1 F12 | `scaffold-feature-module`, `state-management-riverpod`, `ui-states-and-feedback`, `forms-and-input`, `i18n-rtl-l10n`, `async-safety` |
 | B10 CI | `ci-pipeline-and-gates`, `run-goldens-rebaseline` |
 | B12 | `design-review-workflow`, `release-and-store-shipping` |
 | Not needed | `ads-and-iap-monetization`, `custom-canvas-and-gestures` |
@@ -250,6 +251,22 @@ Linking is **patient-initiated** (invite code). Clinician accounts are created b
   - Idle timeout 15 min; cookie-based auth on web.
 
 **F11 Safety checks:** see A8.3. These run on every reconcile and every plan change.
+
+**F12 "I don't plan to take this" (patient-reported decline)**
+- The patient can say they don't plan to take an active plan item (keep / change / start), with a reason: side effects, cost, don't think I need it, other (optional note).
+- It **never changes the plan**: MedBridge still shows the clinician's plan. The decline is the patient's own report, sent to the care team, who decide what to do.
+- Before saving, the app shows one calm caution: some medicines are unsafe to stop suddenly; the care team will be told and will contact you.
+- On save:
+  - An auto Question goes to the care team ("I don't plan to take X. Reason: …").
+  - A caregiver alert (type `med_declined`, amber). Push text has no drug name (same rule as F7).
+  - The item's reminders and missed-dose alerts stop (F5): its schedule is inactive while the decline stands.
+- The patient can undo ("I'll take it again"): reminders resume. The Question stays, so the care team keeps the history.
+- Only the patient can decline; caregivers see it read-only. Clinicians see it on the plan view and in the patient list.
+- **AC:**
+  - The plan row, its action and the A8 results are unchanged by a decline.
+  - Today shows the item as "You chose not to take this. Your care team was told." and no due doses for it.
+  - Every decline and undo is audit-logged.
+  - Same behaviour on the server and the browser-demo server (parity tests).
 
 ## A6. Medical notation
 
@@ -507,7 +524,7 @@ fields:
 | `plan` | `uploadDraft`, `confirm`, `get`, `verify`*, `editItem`* |
 | `scan` | `submit(Scan) → ReconResult` (server re-runs reconcile), `history` |
 | `rx` | `byNdc`, `approximate`, `classesFor`. RxNav proxy + `RxCache`, throttled ≤ 20 req/s |
-| `schedule` | `get`, `logDose` |
+| `schedule` | `get`, `logDose`, `decline`, `undoDecline`, `declines` (F12; `decline` / `undoDecline` patient only) |
 | `questions` | `list`, `add`, `answer`* |
 | `care` | `createInvite`, `acceptInvite`, `revoke`, `links` |
 | `dashboard` | `patients`*, `flagged`*, `summary`* |
@@ -886,6 +903,19 @@ Both tools live in one workspace package, `medbridge/tools` (`med_tools`, Dart C
 - `synth_avs --images` also renders AVS pages and label PNGs (cylinder warp, glare, blur) from the same truth; a local OCR (e.g. Tesseract) turns them into the same OCR-export JSON for `eval`.
 
 - **Done when:** from `medbridge/`, `dart run tools/bin/synth_avs.dart && dart run tools/bin/eval.dart` prints all A12 technical metrics over the generated set; silent-wrong = 0; `tools/tool/check.sh` passes.
+
+## B9.1 F12: "I don't plan to take this"
+- **Server:**
+  - New table `MedDecline` (`patientId`, `planItemId`, `reason`, `note?`, `questionId?`, `createdAt`, `undoneAt?`) and a migration.
+  - `schedule.decline` / `undoDecline` / `declines`. `PlanRepository.syncSchedules` keeps a declined item's schedule inactive, so a pharmacist edit can't silently restart its reminders.
+  - `PcpSummary.declines` and `PatientSummary.declinedCount` feed the dashboard.
+- **Browser-demo server:** the same three methods, with parity tests.
+- **App:**
+  - My meds card: "I don't plan to take this" → reason sheet → caution → save. The card then shows the decline and "I'll take it again".
+  - Today: no due doses for the item, plus a short notice.
+  - EN + ES strings (ES is a draft pending translator review, as in A6.6).
+- **Dashboard:** the plan view marks declined items with the reason; the patient list shows a declined count.
+- **Done when:** server tests (decline → Question + alert + inactive schedule; undo → active again; caregiver/clinician can't decline; pharmacist edit keeps it inactive) and demo parity tests pass; app and dashboard analyze clean and their tests pass; `tool/test_all.sh` is green.
 
 ## B10. End-to-end golden scenario + CI
 **Synthetic patient "R. Doe, 78".**

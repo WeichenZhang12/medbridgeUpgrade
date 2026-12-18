@@ -1254,6 +1254,102 @@ abstract class MedL10n {
   /// In en, this message translates to:
   /// **'Couldn\'t read the label. Try a closer photo in good light, or type it.'**
   String get scanPhotoFailed;
+
+  /// No description provided for @declineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t plan to take this'**
+  String get declineButton;
+
+  /// No description provided for @declineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why don\'t you plan to take it?'**
+  String get declineTitle;
+
+  /// No description provided for @declineReasonSideEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'Side effects'**
+  String get declineReasonSideEffects;
+
+  /// No description provided for @declineReasonCost.
+  ///
+  /// In en, this message translates to:
+  /// **'It costs too much'**
+  String get declineReasonCost;
+
+  /// No description provided for @declineReasonNotNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t think I need it'**
+  String get declineReasonNotNeeded;
+
+  /// No description provided for @declineReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get declineReasonOther;
+
+  /// No description provided for @declineNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else for your care team? (optional)'**
+  String get declineNoteHint;
+
+  /// No description provided for @declineCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Some medicines are not safe to stop all at once. Your care team will be told and will contact you.'**
+  String get declineCaution;
+
+  /// No description provided for @declineConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell my care team'**
+  String get declineConfirm;
+
+  /// No description provided for @declineSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your care team was told.'**
+  String get declineSaved;
+
+  /// No description provided for @declinedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You chose not to take this. Your care team was told.'**
+  String get declinedNotice;
+
+  /// No description provided for @declinedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String declinedReason(String reason);
+
+  /// No description provided for @declineUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll take it again'**
+  String get declineUndo;
+
+  /// No description provided for @declineUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are back on.'**
+  String get declineUndone;
+
+  /// No description provided for @dashDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient chose not to take this: {reason}'**
+  String dashDeclined(String reason);
+
+  /// No description provided for @dashDeclinedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 medicine declined} other{{count} medicines declined}}'**
+  String dashDeclinedCount(int count);
 }
 
 class _MedL10nDelegate extends LocalizationsDelegate<MedL10n> {

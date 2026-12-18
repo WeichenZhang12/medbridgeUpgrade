@@ -24,7 +24,8 @@ abstract class PatientSummary
     required this.amberCount,
     required this.openQuestions,
     this.lastScanAt,
-  });
+    int? declinedCount,
+  }) : declinedCount = declinedCount ?? 0;
 
   factory PatientSummary({
     required int patientId,
@@ -36,6 +37,7 @@ abstract class PatientSummary
     required int amberCount,
     required int openQuestions,
     DateTime? lastScanAt,
+    int? declinedCount,
   }) = _PatientSummaryImpl;
 
   factory PatientSummary.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -53,6 +55,7 @@ abstract class PatientSummary
           : _isc.DateTimeJsonExtension.fromJson(
               jsonSerialization['lastScanAt'],
             ),
+      declinedCount: jsonSerialization['declinedCount'] as int?,
     );
   }
 
@@ -74,6 +77,8 @@ abstract class PatientSummary
 
   DateTime? lastScanAt;
 
+  int declinedCount;
+
   /// Returns a shallow copy of this [PatientSummary]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -87,6 +92,7 @@ abstract class PatientSummary
     int? amberCount,
     int? openQuestions,
     DateTime? lastScanAt = const _isc.$UndefinedDateTime(),
+    int? declinedCount,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -101,6 +107,7 @@ abstract class PatientSummary
       'amberCount': amberCount,
       'openQuestions': openQuestions,
       if (lastScanAt != null) 'lastScanAt': lastScanAt?.toJson(),
+      'declinedCount': declinedCount,
     };
   }
 
@@ -117,6 +124,7 @@ abstract class PatientSummary
       'amberCount': amberCount,
       'openQuestions': openQuestions,
       if (lastScanAt != null) 'lastScanAt': lastScanAt?.toJson(),
+      'declinedCount': declinedCount,
     };
   }
 
@@ -139,6 +147,7 @@ class _PatientSummaryImpl extends PatientSummary {
     required int amberCount,
     required int openQuestions,
     DateTime? lastScanAt,
+    int? declinedCount,
   }) : super._(
          patientId: patientId,
          firstName: firstName,
@@ -149,6 +158,7 @@ class _PatientSummaryImpl extends PatientSummary {
          amberCount: amberCount,
          openQuestions: openQuestions,
          lastScanAt: lastScanAt,
+         declinedCount: declinedCount,
        );
 
   /// Returns a shallow copy of this [PatientSummary]
@@ -165,6 +175,7 @@ class _PatientSummaryImpl extends PatientSummary {
     int? amberCount,
     int? openQuestions,
     DateTime? lastScanAt = const _isc.$UndefinedDateTime(),
+    int? declinedCount,
   }) {
     return PatientSummary(
       patientId: patientId ?? this.patientId,
@@ -178,6 +189,7 @@ class _PatientSummaryImpl extends PatientSummary {
       lastScanAt: lastScanAt is _isc.UndefinedSentinel
           ? this.lastScanAt
           : lastScanAt,
+      declinedCount: declinedCount ?? this.declinedCount,
     );
   }
 }

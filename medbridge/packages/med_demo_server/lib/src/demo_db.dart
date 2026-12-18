@@ -60,7 +60,8 @@ class DemoDb {
       ..scans.addAll(rows('scans', BottleScan.fromJson))
       ..recons.addAll(rows('recons', ReconRow.fromJson))
       ..questions.addAll(rows('questions', Question.fromJson))
-      ..alerts.addAll(rows('alerts', Alert.fromJson));
+      ..alerts.addAll(rows('alerts', Alert.fromJson))
+      ..declines.addAll(rows('declines', MedDecline.fromJson));
   }
 
   /// Restores a database from a JSON string.
@@ -109,6 +110,9 @@ class DemoDb {
   /// `alert` table.
   final List<Alert> alerts = [];
 
+  /// `med_decline` table (F12).
+  final List<MedDecline> declines = [];
+
   /// JSON form for storage.
   Map<String, dynamic> toJson() => {
     'nextId': nextId,
@@ -124,6 +128,7 @@ class DemoDb {
     'recons': [for (final r in recons) r.toJson()],
     'questions': [for (final r in questions) r.toJson()],
     'alerts': [for (final r in alerts) r.toJson()],
+    'declines': [for (final r in declines) r.toJson()],
   };
 
   /// JSON string for storage.

@@ -680,4 +680,66 @@ class MedL10nEs extends MedL10n {
   @override
   String get scanPhotoFailed =>
       'No se pudo leer la etiqueta. Pruebe una foto más cercana con buena luz, o escríbala.';
+
+  @override
+  String get declineButton => 'No pienso tomar esta medicina';
+
+  @override
+  String get declineTitle => '¿Por qué no piensa tomarla?';
+
+  @override
+  String get declineReasonSideEffects => 'Efectos secundarios';
+
+  @override
+  String get declineReasonCost => 'Cuesta demasiado';
+
+  @override
+  String get declineReasonNotNeeded => 'Creo que no la necesito';
+
+  @override
+  String get declineReasonOther => 'Otra razón';
+
+  @override
+  String get declineNoteHint => '¿Algo más para su equipo de salud? (opcional)';
+
+  @override
+  String get declineCaution =>
+      'Algunas medicinas no se deben dejar de golpe. Avisaremos a su equipo de salud y se pondrán en contacto con usted.';
+
+  @override
+  String get declineConfirm => 'Avisar a mi equipo de salud';
+
+  @override
+  String get declineSaved => 'Su equipo de salud fue avisado.';
+
+  @override
+  String get declinedNotice =>
+      'Usted decidió no tomar esta medicina. Su equipo de salud fue avisado.';
+
+  @override
+  String declinedReason(String reason) {
+    return 'Razón: $reason';
+  }
+
+  @override
+  String get declineUndo => 'Sí la voy a tomar';
+
+  @override
+  String get declineUndone => 'Los recordatorios están activos otra vez.';
+
+  @override
+  String dashDeclined(String reason) {
+    return 'El paciente decidió no tomarla: $reason';
+  }
+
+  @override
+  String dashDeclinedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicinas rechazadas',
+      one: '1 medicina rechazada',
+    );
+    return '$_temp0';
+  }
 }

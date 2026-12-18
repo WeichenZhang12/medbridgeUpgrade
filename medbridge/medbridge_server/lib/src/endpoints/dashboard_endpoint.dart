@@ -2,6 +2,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../core/access.dart';
 import '../generated/protocol.dart';
+import '../services/decline_service.dart';
 import '../services/plan_repository.dart';
 import 'scan_endpoint.dart';
 
@@ -49,6 +50,7 @@ class DashboardEndpoint extends Endpoint {
           amberCount: history.where((e) => unresolved(e, 'amber')).length,
           openQuestions: open,
           lastScanAt: history.isEmpty ? null : history.first.scan.scannedAt,
+          declinedCount: (await DeclineService.active(session, id)).length,
         ),
       );
     }
@@ -107,6 +109,7 @@ class DashboardEndpoint extends Endpoint {
         where: (t) => t.patientId.equals(patientId),
         orderBy: (t) => t.createdAt.desc(),
       ),
+      declines: await DeclineService.active(session, patientId),
     );
   }
 

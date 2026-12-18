@@ -677,4 +677,66 @@ class MedL10nEn extends MedL10n {
   @override
   String get scanPhotoFailed =>
       'Couldn\'t read the label. Try a closer photo in good light, or type it.';
+
+  @override
+  String get declineButton => 'I don\'t plan to take this';
+
+  @override
+  String get declineTitle => 'Why don\'t you plan to take it?';
+
+  @override
+  String get declineReasonSideEffects => 'Side effects';
+
+  @override
+  String get declineReasonCost => 'It costs too much';
+
+  @override
+  String get declineReasonNotNeeded => 'I don\'t think I need it';
+
+  @override
+  String get declineReasonOther => 'Something else';
+
+  @override
+  String get declineNoteHint => 'Anything else for your care team? (optional)';
+
+  @override
+  String get declineCaution =>
+      'Some medicines are not safe to stop all at once. Your care team will be told and will contact you.';
+
+  @override
+  String get declineConfirm => 'Tell my care team';
+
+  @override
+  String get declineSaved => 'Your care team was told.';
+
+  @override
+  String get declinedNotice =>
+      'You chose not to take this. Your care team was told.';
+
+  @override
+  String declinedReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get declineUndo => 'I\'ll take it again';
+
+  @override
+  String get declineUndone => 'Reminders are back on.';
+
+  @override
+  String dashDeclined(String reason) {
+    return 'Patient chose not to take this: $reason';
+  }
+
+  @override
+  String dashDeclinedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicines declined',
+      one: '1 medicine declined',
+    );
+    return '$_temp0';
+  }
 }

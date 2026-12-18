@@ -4,3 +4,4 @@ fields:
   plan: PlanView?
   history: List<ScanHistoryEntry>
   questions: List<Question>
+  declines: List<MedDecline>

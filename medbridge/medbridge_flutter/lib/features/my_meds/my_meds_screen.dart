@@ -7,6 +7,7 @@ import 'package:medbridge_client/medbridge_client.dart';
 import '../../core/app_settings.dart';
 import '../../data/adapters.dart';
 import '../../data/app_data.dart';
+import '../decline/decline_sheet.dart';
 import '../home/state_views.dart';
 
 /// My meds (A13.4): "4 of 6 bottles checked", status chip + scanned state,
@@ -22,6 +23,8 @@ class MyMedsScreen extends ConsumerWidget {
     final plan = ref.watch(planProvider);
     final history = ref.watch(historyProvider).value ?? const <ScanHistoryEntry>[];
     final lang = ref.watch(settingsProvider).lang ?? core.Lang.en;
+    final declines = ref.watch(declinesProvider).value ?? const <int, MedDecline>{};
+    final isCaregiver = ref.watch(activePatientProvider)?.isCaregiver ?? false;
     return plan.when(
       loading: () => const DelayedSkeleton(),
       error: (e, _) => ErrorView(error: e, onRetry: () => refreshAll(ref)),
@@ -51,7 +54,13 @@ class MyMedsScreen extends ConsumerWidget {
             Text(l.bottlesChecked(checked, p.items.length), style: Theme.of(context).textTheme.titleLarge),
             SizedBox(height: d.gapM),
             for (final item in items) ...[
-              _MedCard(item: item, entry: latestByItem[item.itemKey], lang: lang),
+              _MedCard(
+                item: item,
+                entry: latestByItem[item.itemKey],
+                lang: lang,
+                decline: declines[item.id],
+                canDecline: !isCaregiver,
+              ),
               SizedBox(height: d.gapS),
             ],
             if (pickUp.isNotEmpty) ...[
@@ -79,14 +88,26 @@ class MyMedsScreen extends ConsumerWidget {
   }
 }
 
-class _MedCard extends StatelessWidget {
-  const _MedCard({required this.item, required this.entry, required this.lang});
+class _MedCard extends ConsumerWidget {
+  const _MedCard({
+    required this.item,
+    required this.entry,
+    required this.lang,
+    required this.decline,
+    required this.canDecline,
+  });
   final PlanItemRow item;
   final ScanHistoryEntry? entry;
   final core.Lang lang;
 
+  /// The patient's standing "I don't plan to take this" (F12), if any.
+  final MedDecline? decline;
+
+  /// Only the patient may decline or undo; caregivers see it read-only.
+  final bool canDecline;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = MedL10n.of(context);
     final d = MedDims.of(context);
     final c = itemToCore(item);
@@ -107,9 +128,53 @@ class _MedCard extends StatelessWidget {
               if (entry != null) SeverityBadge(sev: sevOf(entry!.recon.sev), status: statusOf(entry!.recon.status)),
               Text(entry != null ? l.scanned : l.notScannedYet),
             ]),
+            if (decline != null) ...[
+              SizedBox(height: d.gapS),
+              _DeclinedNotice(decline: decline!),
+              if (canDecline)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.undo),
+                    label: Text(l.declineUndo),
+                    onPressed: () => undoDecline(context, ref, decline!),
+                  ),
+                ),
+            ] else if (canDecline && declinableActions.contains(item.action))
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.do_not_disturb_on_outlined),
+                  label: Text(l.declineButton),
+                  onPressed: () => showDeclineSheet(context, ref, item),
+                ),
+              ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "You chose not to take this. Your care team was told." plus the reason.
+class _DeclinedNotice extends StatelessWidget {
+  const _DeclinedNotice({required this.decline});
+  final MedDecline decline;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = MedL10n.of(context);
+    final d = MedDims.of(context);
+    final c = MedColors.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.do_not_disturb_on_outlined, color: c.amber),
+        SizedBox(width: d.gapS),
+        Expanded(
+          child: Text('${l.declinedNotice}\n${l.declinedReason(declineReasonLabel(decline.reason, l))}'),
+        ),
+      ],
     );
   }
 }

@@ -22,6 +22,7 @@ import 'package:medbridge_client/src/protocol/dto/scan_history_entry.dart'
     as _irf1034y;
 import 'package:medbridge_client/src/protocol/dto/schedule_view.dart'
     as _iy3ix7sn;
+import 'package:medbridge_client/src/protocol/med_decline.dart' as _iusasxz5;
 import 'package:medbridge_client/src/protocol/question.dart' as _ile5b8en;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -51,6 +52,7 @@ import 'dto/scan_history_entry.dart' as _ibi54gyh;
 import 'dto/scan_input.dart' as _i84iv1s5;
 import 'dto/schedule_view.dart' as _itg4xv15;
 import 'link_status.dart' as _i1hij6nc;
+import 'med_decline.dart' as _it8uhxtr;
 import 'patient.dart' as _ius4lr2t;
 import 'plan_item_row.dart' as _iwji8ji8;
 import 'plan_status.dart' as _iqzysob1;
@@ -80,6 +82,7 @@ export 'dto/scan_history_entry.dart';
 export 'dto/scan_input.dart';
 export 'dto/schedule_view.dart';
 export 'link_status.dart';
+export 'med_decline.dart';
 export 'patient.dart';
 export 'plan_item_row.dart';
 export 'plan_status.dart';
@@ -124,6 +127,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i84iv1s5.ScanInput>,
           _isc.getType<_itg4xv15.ScheduleView>,
           _isc.getType<_i1hij6nc.LinkStatus>,
+          _isc.getType<_it8uhxtr.MedDecline>,
           _isc.getType<_ius4lr2t.Patient>,
           _isc.getType<_iwji8ji8.PlanItemRow>,
           _isc.getType<_iqzysob1.PlanStatus>,
@@ -153,6 +157,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i84iv1s5.ScanInput?>,
           _isc.getType<_itg4xv15.ScheduleView?>,
           _isc.getType<_i1hij6nc.LinkStatus?>,
+          _isc.getType<_it8uhxtr.MedDecline?>,
           _isc.getType<_ius4lr2t.Patient?>,
           _isc.getType<_iwji8ji8.PlanItemRow?>,
           _isc.getType<_iqzysob1.PlanStatus?>,
@@ -163,6 +168,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_ius4lr2t.Patient>>,
           _isc.getType<List<_ibi54gyh.ScanHistoryEntry>>,
           _isc.getType<List<_in6mynjk.Question>>,
+          _isc.getType<List<_it8uhxtr.MedDecline>>,
           _isc.getType<List<_ikd8eydh.PlanItemInput>>,
           _isc.getType<List<_iwji8ji8.PlanItemRow>>,
           _isc.getType<List<_ity9sy6e.SafetyFlagDto>>,
@@ -177,6 +183,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_iba2asag.RxHit>>,
           _isc.getType<List<_irf1034y.ScanHistoryEntry>>,
           _isc.getType<List<_iy3ix7sn.ScheduleView>>,
+          _isc.getType<List<_iusasxz5.MedDecline>>,
         ],
         modules: const [
           _iaic.Protocol.new,
@@ -206,6 +213,7 @@ class Protocol extends _isc.SerializationManager
           'ScanInput',
           'ScheduleView',
           'LinkStatus',
+          'MedDecline',
           'Patient',
           'PlanItemRow',
           'PlanStatus',
@@ -308,6 +316,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _i1hij6nc.LinkStatus) {
       return _i1hij6nc.LinkStatus.fromJson(data) as T;
     }
+    if (t == _it8uhxtr.MedDecline) {
+      return _it8uhxtr.MedDecline.fromJson(data) as T;
+    }
     if (t == _ius4lr2t.Patient) {
       return _ius4lr2t.Patient.fromJson(data) as T;
     }
@@ -404,6 +415,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_i1hij6nc.LinkStatus?>()) {
       return (data != null ? _i1hij6nc.LinkStatus.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_it8uhxtr.MedDecline?>()) {
+      return (data != null ? _it8uhxtr.MedDecline.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_ius4lr2t.Patient?>()) {
       return (data != null ? _ius4lr2t.Patient.fromJson(data) : null) as T;
     }
@@ -441,6 +455,12 @@ class Protocol extends _isc.SerializationManager
     if (t == List<_in6mynjk.Question>) {
       return (data as List)
               .map((e) => deserialize<_in6mynjk.Question>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_it8uhxtr.MedDecline>) {
+      return (data as List)
+              .map((e) => deserialize<_it8uhxtr.MedDecline>(e))
               .toList()
           as T;
     }
@@ -521,6 +541,12 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_iusasxz5.MedDecline>) {
+      return (data as List)
+              .map((e) => deserialize<_iusasxz5.MedDecline>(e))
+              .toList()
+          as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
       className: rawDataClassName,
@@ -559,6 +585,7 @@ class Protocol extends _isc.SerializationManager
       _i84iv1s5.ScanInput => 'ScanInput',
       _itg4xv15.ScheduleView => 'ScheduleView',
       _i1hij6nc.LinkStatus => 'LinkStatus',
+      _it8uhxtr.MedDecline => 'MedDecline',
       _ius4lr2t.Patient => 'Patient',
       _iwji8ji8.PlanItemRow => 'PlanItemRow',
       _iqzysob1.PlanStatus => 'PlanStatus',
@@ -625,6 +652,8 @@ class Protocol extends _isc.SerializationManager
         return 'ScheduleView';
       case _i1hij6nc.LinkStatus():
         return 'LinkStatus';
+      case _it8uhxtr.MedDecline():
+        return 'MedDecline';
       case _ius4lr2t.Patient():
         return 'Patient';
       case _iwji8ji8.PlanItemRow():
@@ -727,6 +756,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'LinkStatus') {
       return deserialize<_i1hij6nc.LinkStatus>(data['data']);
+    }
+    if (dataClassName == 'MedDecline') {
+      return deserialize<_it8uhxtr.MedDecline>(data['data']);
     }
     if (dataClassName == 'Patient') {
       return deserialize<_ius4lr2t.Patient>(data['data']);

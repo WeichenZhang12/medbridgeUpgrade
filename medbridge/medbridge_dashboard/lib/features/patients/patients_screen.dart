@@ -110,6 +110,7 @@ class _PatientRow extends StatelessWidget {
       else
         (verified ? l.verified : l.unverified),
       l.dashOpenQuestions(p.openQuestions),
+      if (p.declinedCount > 0) l.dashDeclinedCount(p.declinedCount),
     ].join(' · ');
     return ListTile(
       visualDensity: density,

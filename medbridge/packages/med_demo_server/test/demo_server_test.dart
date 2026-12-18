@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:med_demo_server/med_demo_server.dart';
@@ -227,6 +228,99 @@ void main() {
     });
   });
 
+  group('F12: "I don\'t plan to take this" matches the server', () {
+    Future<(DemoClient, PlanItemRow)> declineAtorva() async {
+      final c = await _signIn(server, 'rdoe@medbridge.test');
+      final atorva = (await c.plan.get())!.items.firstWhere(
+        (i) => i.itemKey == 'atorvastatin',
+      );
+      return (c, atorva);
+    }
+
+    test('a decline asks the care team, alerts, and stops reminders', () async {
+      final (c, atorva) = await declineAtorva();
+      final d = await c.schedule.decline(
+        atorva.id!,
+        'side_effects',
+        note: ' muscle aches ',
+      );
+      expect(
+        (d.reason, d.note, d.undoneAt),
+        ('side_effects', 'muscle aches', null),
+      );
+      final q = (await c.questions.list()).firstWhere(
+        (q) => q.id == d.questionId,
+      );
+      expect(q.text, contains('atorvastatin'));
+      expect(q.text, contains('side effects'));
+      final alert = (await c.alerts.list()).singleWhere(
+        (a) => a.type == 'med_declined',
+      );
+      expect(alert.sev, 'amber');
+      final active = [
+        for (final v in await c.schedule.get())
+          if (v.schedule.active) v.item.itemKey,
+      ];
+      expect(active, ['losartan', 'metoprolol']);
+      final again = await c.schedule.decline(atorva.id!, 'cost');
+      expect(again.id, d.id);
+      final plan = (await c.plan.get())!;
+      expect(plan.items.firstWhere((i) => i.id == atorva.id).action, 'keep');
+    });
+
+    test('only the patient can decline; stopped items are refused', () async {
+      final (c, atorva) = await declineAtorva();
+      final caregiver = await _signIn(server, 'caregiver@medbridge.test');
+      await expectLater(
+        caregiver.schedule.decline(atorva.id!, 'cost'),
+        throwsA(isA<AccessDeniedException>()),
+      );
+      final lisinopril = (await c.plan.get())!.items.firstWhere(
+        (i) => i.itemKey == 'lisinopril',
+      );
+      await expectLater(
+        c.schedule.decline(lisinopril.id!, 'cost'),
+        throwsA(isA<AccessDeniedException>()),
+      );
+      await expectLater(
+        c.schedule.decline(atorva.id!, 'because'),
+        throwsA(isA<AccessDeniedException>()),
+      );
+    });
+
+    test('the dashboard sees it; a pharmacist edit keeps it off', () async {
+      final (c, atorva) = await declineAtorva();
+      await c.schedule.decline(atorva.id!, 'cost');
+      final ph = await _signIn(server, 'pharmacist@medbridge.test');
+      final pts = await ph.dashboard.patients();
+      final rdoe = pts.firstWhere((p) => p.firstName == 'R.');
+      expect(rdoe.declinedCount, 1);
+      final summary = await ph.dashboard.summary(rdoe.patientId);
+      expect(summary.declines.map((d) => d.planItemId), [atorva.id]);
+      await ph.plan.editItem(atorva.id!, _fullInputOf(atorva));
+      final s = (await c.schedule.get()).firstWhere(
+        (v) => v.item.id == atorva.id,
+      );
+      expect(s.schedule.active, isFalse);
+    });
+
+    test('undo turns reminders back on and keeps the question', () async {
+      final (c, atorva) = await declineAtorva();
+      final d = await c.schedule.decline(atorva.id!, 'not_needed');
+      final undone = await c.schedule.undoDecline(d.id!);
+      expect(undone.undoneAt, isNotNull);
+      expect(await c.schedule.declines(), isEmpty);
+      final s = (await c.schedule.get()).firstWhere(
+        (v) => v.item.id == atorva.id,
+      );
+      expect(s.schedule.active, isTrue);
+      expect(
+        (await c.questions.list()).map((q) => q.id),
+        contains(d.questionId),
+      );
+    });
+  });
+
   group('storage', () {
     test('data survives a reload, and reset re-seeds', () async {
       final c = await _signIn(server, 'rdoe@medbridge.test');
@@ -277,4 +371,17 @@ PlanItemInput _inputOf(PlanItemRow r) => PlanItemInput(
   src: r.src,
   conf: r.conf,
   classIds: const [],
+);
+
+PlanItemInput _fullInputOf(PlanItemRow r) => PlanItemInput(
+  itemKey: r.itemKey,
+  action: r.action,
+  name: r.name,
+  ings: [for (final Object? i in jsonDecode(r.ingsJson) as List) '$i'],
+  strength: r.strength,
+  form: r.form,
+  sigRaw: r.sigRaw,
+  src: r.src,
+  conf: r.conf,
+  classIds: [for (final Object? i in jsonDecode(r.classIdsJson) as List) '$i'],
 );

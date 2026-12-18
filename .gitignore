@@ -33,3 +33,6 @@ medbridge/.agents/
 medbridge/.cursor/
 medbridge/.mcp.json
 medbridge/.claude/
+
+# Local dev server log written by tool/dev.sh
+.server.log

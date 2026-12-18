@@ -165,6 +165,13 @@ class DemoServer {
         a['dueAt'] as DateTime,
         a['state'] as DoseState,
       ),
+      ('schedule', 'decline') => s.decline(
+        a['planItemId'] as int,
+        a['reason'] as String,
+        a['note'] as String?,
+      ),
+      ('schedule', 'undoDecline') => s.undoDecline(a['declineId'] as int),
+      ('schedule', 'declines') => s.declinesList(a['patientId'] as int?),
       ('questions', 'list') => s.questionsList(a['patientId'] as int?),
       ('questions', 'add') => s.questionsAdd(
         a['text'] as String,
@@ -538,6 +545,91 @@ class _Session {
     );
   }
 
+  // F12: "I don't plan to take this" -----------------------------------------
+
+  static const _declineReasons = {
+    'side_effects',
+    'cost',
+    'not_needed',
+    'other',
+  };
+  static const _declinableActions = {'keep', 'change', 'start'};
+
+  MedDecline decline(int planItemId, String reason, String? note) {
+    final patient = requireLink();
+    if (!_declineReasons.contains(reason)) {
+      throw AccessDeniedException(message: 'Choose a reason.');
+    }
+    final view = latestPlan(db, patient.id!);
+    final item = view?.items.where((i) => i.id == planItemId).firstOrNull;
+    if (view == null || item == null) {
+      throw AccessDeniedException(message: 'Not on your current plan.');
+    }
+    if (view.plan.status == PlanStatus.draft) {
+      throw AccessDeniedException(message: 'Confirm your plan first.');
+    }
+    if (!_declinableActions.contains(item.action)) {
+      throw AccessDeniedException(
+        message: 'This medicine is already stopped or paused.',
+      );
+    }
+    final standing = db.declines
+        .where((d) => d.planItemId == planItemId && d.undoneAt == null)
+        .firstOrNull;
+    if (standing != null) return standing;
+    final trimmed = note?.trim();
+    final cleanNote = trimmed == null || trimmed.isEmpty
+        ? null
+        : trimmed.substring(0, trimmed.length.clamp(0, 500));
+    final question = Question(
+      id: db.newId(),
+      patientId: patient.id!,
+      text: declineQuestionText(item.name, reason, cleanNote),
+      source: 'auto',
+    );
+    db.questions.add(question);
+    final row = MedDecline(
+      id: db.newId(),
+      patientId: patient.id!,
+      planItemId: planItemId,
+      reason: reason,
+      note: cleanNote,
+      questionId: question.id,
+    );
+    db.declines.add(row);
+    raiseAlert(
+      db,
+      patient,
+      type: 'med_declined',
+      sev: 'amber',
+      dedupeKey: 'declined:${row.id}',
+    );
+    syncSchedules(db, view);
+    return row;
+  }
+
+  MedDecline undoDecline(int declineId) {
+    final patient = requireLink();
+    final row = db.declines.where((d) => d.id == declineId).firstOrNull;
+    if (row == null || row.patientId != patient.id) {
+      throw AccessDeniedException(message: 'Not found.');
+    }
+    if (row.undoneAt != null) return row;
+    final updated = upsert(
+      db.declines,
+      row.copyWith(undoneAt: _now()),
+      (d) => d.id,
+    );
+    final view = latestPlan(db, patient.id!);
+    if (view != null) syncSchedules(db, view);
+    return updated;
+  }
+
+  List<MedDecline> declinesList(int? patientId) {
+    final p = requireLink(patientId: patientId, roles: _anyCareRole);
+    return activeDeclines(db, p.id!);
+  }
+
   // questions -------------------------------------------------------------
 
   List<Question> questionsList(int? patientId) {
@@ -695,6 +787,7 @@ class _Session {
               )
               .length,
           lastScanAt: history.isEmpty ? null : history.first.scan.scannedAt,
+          declinedCount: activeDeclines(db, id).length,
         ),
       );
     }
@@ -742,6 +835,7 @@ class _Session {
         for (final q in db.questions)
           if (q.patientId == patientId) q,
       ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+      declines: activeDeclines(db, patientId),
     );
   }
 
@@ -797,12 +891,24 @@ PlanView? latestPlan(DemoDb db, int patientId) {
   return PlanView(plan: plan, items: itemsOf(db, plan.id!));
 }
 
+/// Standing F12 declines for [patientId], newest first (port of
+/// `DeclineService.active`).
+List<MedDecline> activeDeclines(DemoDb db, int patientId) => [
+  for (final d in db.declines)
+    if (d.patientId == patientId && d.undoneAt == null) d,
+]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
 /// Rebuilds dose schedules from the plan (port of
-/// `PlanRepository.syncSchedules`): Stop / Hold suspend reminders at once.
+/// `PlanRepository.syncSchedules`): Stop / Hold suspend reminders at once,
+/// and a declined item (F12) stays inactive.
 void syncSchedules(DemoDb db, PlanView view) {
   final corePlan = planToCore(view.plan, view.items);
   final reminders = {
     for (final r in core.reminderItems(corePlan)) r.itemId: r.slots,
+  };
+  final declined = {
+    for (final d in db.declines)
+      if (d.undoneAt == null) d.planItemId,
   };
   for (final row in view.items) {
     final slots = reminders[row.itemKey];
@@ -819,7 +925,7 @@ void syncSchedules(DemoDb db, PlanView view) {
           for (final s in slots ?? const <core.DoseSlot>[]) s.name,
         ]),
         prn: sig?.prn ?? false,
-        active: slots != null,
+        active: slots != null && !declined.contains(row.id),
         suspendedUntil: row.action == 'hold' ? row.holdUntil : null,
       ),
       (s) => s.id,
@@ -900,27 +1006,13 @@ ReconOutcome submitScanFor(DemoDb db, Patient patient, ScanInput input) {
     db.questions.add(question);
   }
   if (result.createsFlag) {
-    final dedupeKey = 'red:${recon.id}';
-    if (!db.alerts.any((a) => a.dedupeKey == dedupeKey)) {
-      final recipients = [
-        for (final l in db.links)
-          if (l.patientId == patient.id &&
-              l.role == CareRole.caregiver &&
-              l.status == LinkStatus.active &&
-              l.userId != null)
-            l.userId!.uuid,
-      ];
-      db.alerts.add(
-        Alert(
-          id: db.newId(),
-          patientId: patient.id!,
-          type: 'red_result',
-          sev: result.sev.name,
-          dedupeKey: dedupeKey,
-          recipientsJson: jsonEncode(recipients),
-        ),
-      );
-    }
+    raiseAlert(
+      db,
+      patient,
+      type: 'red_result',
+      sev: result.sev.name,
+      dedupeKey: 'red:${recon.id}',
+    );
   }
   return ReconOutcome(
     reconId: recon.id!,
@@ -934,5 +1026,35 @@ ReconOutcome submitScanFor(DemoDb db, Patient patient, ScanInput input) {
     params: result.params,
     questionId: question?.id,
     needsAcknowledgment: result.needsAcknowledgment,
+  );
+}
+
+/// Logs a caregiver alert once per [dedupeKey] (port of
+/// `AlertService.raise`; the browser demo sends no push).
+void raiseAlert(
+  DemoDb db,
+  Patient patient, {
+  required String type,
+  required String sev,
+  required String dedupeKey,
+}) {
+  if (db.alerts.any((a) => a.dedupeKey == dedupeKey)) return;
+  final recipients = [
+    for (final l in db.links)
+      if (l.patientId == patient.id &&
+          l.role == CareRole.caregiver &&
+          l.status == LinkStatus.active &&
+          l.userId != null)
+        l.userId!.uuid,
+  ];
+  db.alerts.add(
+    Alert(
+      id: db.newId(),
+      patientId: patient.id!,
+      type: type,
+      sev: sev,
+      dedupeKey: dedupeKey,
+      recipientsJson: jsonEncode(recipients),
+    ),
   );
 }

@@ -74,6 +74,11 @@ class _TodayBody extends ConsumerWidget {
     final next = doses.where((x) => x.state == null).firstOrNull;
     final taken = doses.where((x) => x.state == DoseState.taken).length;
     final prn = schedule.where((v) => v.schedule.prn && v.schedule.active).toList();
+    final declines = ref.watch(declinesProvider).value ?? const <int, MedDecline>{};
+    final declined = [
+      for (final v in schedule)
+        if (declines.containsKey(v.item.id)) v.item,
+    ];
     String detail(PlanItemRow item) {
       final c = itemToCore(item);
       return c.sig == null ? '' : core.renderSig(c.sig!, lang, core.ShippedRules.templates) ?? l.askPharmacist;
@@ -121,6 +126,15 @@ class _TodayBody extends ConsumerWidget {
             ],
           for (final v in prn)
             Card(child: ListTile(title: Text(v.item.name), subtitle: Text(l.asNeeded))),
+          // F12: declined items have no due doses; say why they're missing.
+          for (final item in declined)
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.do_not_disturb_on_outlined, color: MedColors.of(context).amber),
+                title: Text(item.name),
+                subtitle: Text(l.declinedNotice),
+              ),
+            ),
         ],
       ),
     );

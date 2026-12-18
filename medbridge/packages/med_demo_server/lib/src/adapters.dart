@@ -139,3 +139,17 @@ String autoQuestionText(core.ReconResult r, String bottle) {
     _ => 'Please check "$bottle" against my discharge plan.',
   };
 }
+
+/// The F12 auto Question, in the patient's voice (port of
+/// `DeclineService.questionText`).
+String declineQuestionText(String medName, String reason, String? note) {
+  final why = switch (reason) {
+    'side_effects' => 'because of side effects',
+    'cost' => 'because of the cost',
+    'not_needed' => "because I don't think I need it",
+    _ => 'for another reason',
+  };
+  final extra = note == null ? '' : ' ($note)';
+  return 'I don\'t plan to take "$medName" $why$extra. '
+      'What should I do?';
+}

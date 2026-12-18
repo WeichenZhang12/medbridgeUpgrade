@@ -22,6 +22,7 @@ import 'package:medbridge_server/src/generated/dto/scan_history_entry.dart'
     as _i9qt9sig;
 import 'package:medbridge_server/src/generated/dto/schedule_view.dart'
     as _i6w934wy;
+import 'package:medbridge_server/src/generated/med_decline.dart' as _id2flq47;
 import 'package:medbridge_server/src/generated/question.dart' as _iivzcrlo;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -53,6 +54,7 @@ import 'dto/scan_history_entry.dart' as _ibi54gyh;
 import 'dto/scan_input.dart' as _i84iv1s5;
 import 'dto/schedule_view.dart' as _itg4xv15;
 import 'link_status.dart' as _i1hij6nc;
+import 'med_decline.dart' as _it8uhxtr;
 import 'patient.dart' as _ius4lr2t;
 import 'plan_item_row.dart' as _iwji8ji8;
 import 'plan_status.dart' as _iqzysob1;
@@ -84,6 +86,7 @@ export 'dto/scan_history_entry.dart';
 export 'dto/scan_input.dart';
 export 'dto/schedule_view.dart';
 export 'link_status.dart';
+export 'med_decline.dart';
 export 'patient.dart';
 export 'plan_item_row.dart';
 export 'plan_status.dart';
@@ -129,6 +132,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i84iv1s5.ScanInput>,
           _is.getType<_itg4xv15.ScheduleView>,
           _is.getType<_i1hij6nc.LinkStatus>,
+          _is.getType<_it8uhxtr.MedDecline>,
           _is.getType<_ius4lr2t.Patient>,
           _is.getType<_iwji8ji8.PlanItemRow>,
           _is.getType<_iqzysob1.PlanStatus>,
@@ -160,6 +164,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i84iv1s5.ScanInput?>,
           _is.getType<_itg4xv15.ScheduleView?>,
           _is.getType<_i1hij6nc.LinkStatus?>,
+          _is.getType<_it8uhxtr.MedDecline?>,
           _is.getType<_ius4lr2t.Patient?>,
           _is.getType<_iwji8ji8.PlanItemRow?>,
           _is.getType<_iqzysob1.PlanStatus?>,
@@ -171,6 +176,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ius4lr2t.Patient>>,
           _is.getType<List<_ibi54gyh.ScanHistoryEntry>>,
           _is.getType<List<_in6mynjk.Question>>,
+          _is.getType<List<_it8uhxtr.MedDecline>>,
           _is.getType<List<_ikd8eydh.PlanItemInput>>,
           _is.getType<List<_iwji8ji8.PlanItemRow>>,
           _is.getType<List<_ity9sy6e.SafetyFlagDto>>,
@@ -185,6 +191,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_iqpgzd1p.RxHit>>,
           _is.getType<List<_i9qt9sig.ScanHistoryEntry>>,
           _is.getType<List<_i6w934wy.ScheduleView>>,
+          _is.getType<List<_id2flq47.MedDecline>>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -216,6 +223,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'ScanInput',
           'ScheduleView',
           'LinkStatus',
+          'MedDecline',
           'Patient',
           'PlanItemRow',
           'PlanStatus',
@@ -865,6 +873,115 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'med_decline',
+      dartName: 'MedDecline',
+      schema: 'public',
+      module: 'medbridge',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'patientId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'planItemId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'reason',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'note',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'questionId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'undoneAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'med_decline_fk_0',
+          columns: ['patientId'],
+          referenceTable: 'patient',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'med_decline_fk_1',
+          columns: ['planItemId'],
+          referenceTable: 'plan_item',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'med_decline_item_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'planItemId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'med_decline_patient_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'patientId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'patient',
       dartName: 'Patient',
       schema: 'public',
@@ -1466,6 +1583,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i1hij6nc.LinkStatus) {
       return _i1hij6nc.LinkStatus.fromJson(data) as T;
     }
+    if (t == _it8uhxtr.MedDecline) {
+      return _it8uhxtr.MedDecline.fromJson(data) as T;
+    }
     if (t == _ius4lr2t.Patient) {
       return _ius4lr2t.Patient.fromJson(data) as T;
     }
@@ -1568,6 +1688,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_i1hij6nc.LinkStatus?>()) {
       return (data != null ? _i1hij6nc.LinkStatus.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_it8uhxtr.MedDecline?>()) {
+      return (data != null ? _it8uhxtr.MedDecline.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_ius4lr2t.Patient?>()) {
       return (data != null ? _ius4lr2t.Patient.fromJson(data) : null) as T;
     }
@@ -1608,6 +1731,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_in6mynjk.Question>) {
       return (data as List)
               .map((e) => deserialize<_in6mynjk.Question>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_it8uhxtr.MedDecline>) {
+      return (data as List)
+              .map((e) => deserialize<_it8uhxtr.MedDecline>(e))
               .toList()
           as T;
     }
@@ -1688,6 +1817,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_id2flq47.MedDecline>) {
+      return (data as List)
+              .map((e) => deserialize<_id2flq47.MedDecline>(e))
+              .toList()
+          as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
       className: rawDataClassName,
@@ -1727,6 +1862,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _i84iv1s5.ScanInput => 'ScanInput',
       _itg4xv15.ScheduleView => 'ScheduleView',
       _i1hij6nc.LinkStatus => 'LinkStatus',
+      _it8uhxtr.MedDecline => 'MedDecline',
       _ius4lr2t.Patient => 'Patient',
       _iwji8ji8.PlanItemRow => 'PlanItemRow',
       _iqzysob1.PlanStatus => 'PlanStatus',
@@ -1796,6 +1932,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'ScheduleView';
       case _i1hij6nc.LinkStatus():
         return 'LinkStatus';
+      case _it8uhxtr.MedDecline():
+        return 'MedDecline';
       case _ius4lr2t.Patient():
         return 'Patient';
       case _iwji8ji8.PlanItemRow():
@@ -1908,6 +2046,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'LinkStatus') {
       return deserialize<_i1hij6nc.LinkStatus>(data['data']);
     }
+    if (dataClassName == 'MedDecline') {
+      return deserialize<_it8uhxtr.MedDecline>(data['data']);
+    }
     if (dataClassName == 'Patient') {
       return deserialize<_ius4lr2t.Patient>(data['data']);
     }
@@ -1990,6 +2131,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _i6sqb1u1.DoseEvent.t;
       case _iqv8gzde.DoseSchedule:
         return _iqv8gzde.DoseSchedule.t;
+      case _it8uhxtr.MedDecline:
+        return _it8uhxtr.MedDecline.t;
       case _ius4lr2t.Patient:
         return _ius4lr2t.Patient.t;
       case _iwji8ji8.PlanItemRow:

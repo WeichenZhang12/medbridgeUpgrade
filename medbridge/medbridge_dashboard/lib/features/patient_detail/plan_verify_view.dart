@@ -29,6 +29,7 @@ class PlanVerifyView extends ConsumerWidget {
       for (final u in jsonDecode(view.plan.unrecognizedJson) as List) '$u',
     ];
     final pharmacist = ref.watch(isPharmacistProvider);
+    final declines = {for (final x in summary.declines) x.planItemId: x};
     return ListView(
       padding: EdgeInsetsDirectional.all(d.gapM),
       children: [
@@ -49,6 +50,7 @@ class PlanVerifyView extends ConsumerWidget {
             item: item,
             patientId: summary.patient.id!,
             editable: pharmacist,
+            decline: declines[item.id],
           ),
         if (unreadable.isNotEmpty) ...[
           SizedBox(height: d.gapL),
@@ -87,10 +89,12 @@ class _ItemRow extends StatelessWidget {
     required this.item,
     required this.patientId,
     required this.editable,
+    this.decline,
   });
   final PlanItemRow item;
   final int patientId;
   final bool editable;
+  final MedDecline? decline;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +104,7 @@ class _ItemRow extends StatelessWidget {
       item: item,
       patientId: patientId,
       editable: editable,
+      decline: decline,
     );
     final wide = MediaQuery.sizeOf(context).width >= compactWidthBreakpoint;
     return Padding(
@@ -135,10 +140,14 @@ class _ItemCard extends ConsumerWidget {
     required this.item,
     required this.patientId,
     required this.editable,
+    this.decline,
   });
   final PlanItemRow item;
   final int patientId;
   final bool editable;
+
+  /// The patient's standing "I don't plan to take this" (F12), if any.
+  final MedDecline? decline;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -150,6 +159,14 @@ class _ItemCard extends ConsumerWidget {
       if (item.sigRaw.isNotEmpty) item.sigRaw,
       if (item.holdNote != null) '${l.dashHoldNote}: ${item.holdNote}',
     ].join(' · ');
+    final declined = decline == null
+        ? null
+        : l.dashDeclined(
+            [
+              declineReasonLabel(decline!.reason, l),
+              if (decline!.note != null) '"${decline!.note}"',
+            ].join(' — '),
+          );
     return Card(
       shape: lowConf
           ? RoundedRectangleBorder(
@@ -163,7 +180,16 @@ class _ItemCard extends ConsumerWidget {
       child: ListTile(
         visualDensity: densityFor(ref.watch(compactRowsProvider)),
         title: Text('${actionLabel(item.action, l)} — ${item.name}'),
-        subtitle: Text(lowConf ? '$details\n${l.dashLowConfidence}' : details),
+        subtitle: Text(
+          [
+            details,
+            if (lowConf) l.dashLowConfidence,
+            ?declined,
+          ].join('\n'),
+        ),
+        leading: decline == null
+            ? null
+            : Icon(Icons.do_not_disturb_on_outlined, color: c.amber),
         trailing: editable
             ? IconButton(
                 tooltip: l.dashEditItem,
@@ -179,3 +205,11 @@ class _ItemCard extends ConsumerWidget {
     );
   }
 }
+
+/// A stored F12 reason → its label (same wording the patient chose from).
+String declineReasonLabel(String reason, MedL10n l) => switch (reason) {
+  'side_effects' => l.declineReasonSideEffects,
+  'cost' => l.declineReasonCost,
+  'not_needed' => l.declineReasonNotNeeded,
+  _ => l.declineReasonOther,
+};

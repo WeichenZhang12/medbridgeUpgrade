@@ -122,6 +122,9 @@ class FakeDashboardRepository implements DashboardRepository {
   final Map<int, String> resolved = {};
   final List<(int, PlanItemInput)> edits = [];
 
+  /// Standing F12 declines ("I don't plan to take this").
+  final List<MedDecline> declines = [];
+
   @override
   Listenable get authChanges => auth;
 
@@ -150,6 +153,7 @@ class FakeDashboardRepository implements DashboardRepository {
       openQuestions: questions
           .where((q) => q.status == QuestionStatus.open)
           .length,
+      declinedCount: declines.length,
     ),
     PatientSummary(
       patientId: 2,
@@ -193,6 +197,7 @@ class FakeDashboardRepository implements DashboardRepository {
     ),
     history: B10.history,
     questions: questions,
+    declines: declines,
   );
 
   @override

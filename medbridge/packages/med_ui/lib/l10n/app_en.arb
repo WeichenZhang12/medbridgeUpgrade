@@ -369,5 +369,42 @@
   "scanPhoto": "Scan a photo of the label",
   "scanPhotoHint": "Take a close, sharp photo of the label in good light. The text read from it appears below: check it and fix anything wrong before you continue.",
   "scanReading": "Reading the label…",
-  "scanPhotoFailed": "Couldn't read the label. Try a closer photo in good light, or type it."
+  "scanPhotoFailed": "Couldn't read the label. Try a closer photo in good light, or type it.",
+  "declineButton": "I don't plan to take this",
+  "declineTitle": "Why don't you plan to take it?",
+  "declineReasonSideEffects": "Side effects",
+  "declineReasonCost": "It costs too much",
+  "declineReasonNotNeeded": "I don't think I need it",
+  "declineReasonOther": "Something else",
+  "declineNoteHint": "Anything else for your care team? (optional)",
+  "declineCaution": "Some medicines are not safe to stop all at once. Your care team will be told and will contact you.",
+  "declineConfirm": "Tell my care team",
+  "declineSaved": "Your care team was told.",
+  "declinedNotice": "You chose not to take this. Your care team was told.",
+  "declinedReason": "Reason: {reason}",
+  "@declinedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "declineUndo": "I'll take it again",
+  "declineUndone": "Reminders are back on.",
+  "dashDeclined": "Patient chose not to take this: {reason}",
+  "@dashDeclined": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "dashDeclinedCount": "{count, plural, =1{1 medicine declined} other{{count} medicines declined}}",
+  "@dashDeclinedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

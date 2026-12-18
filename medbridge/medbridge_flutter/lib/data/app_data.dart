@@ -78,6 +78,14 @@ final scheduleProvider = FutureProvider<List<ScheduleView>>((ref) {
   return ref.read(repositoryProvider).schedule(patientId: ap.patientId);
 });
 
+/// Standing "I don't plan to take this" declines (F12), by plan item id.
+final declinesProvider = FutureProvider<Map<int, MedDecline>>((ref) async {
+  final ap = ref.watch(activePatientProvider);
+  if (ap == null) return const {};
+  final list = await ref.read(repositoryProvider).declines(patientId: ap.patientId);
+  return {for (final d in list) d.planItemId: d};
+});
+
 final questionsProvider = FutureProvider<List<Question>>((ref) {
   final ap = ref.watch(activePatientProvider);
   if (ap == null) return const [];
@@ -94,5 +102,6 @@ void refreshAll(WidgetRef ref) {
     ..invalidate(planProvider)
     ..invalidate(historyProvider)
     ..invalidate(scheduleProvider)
+    ..invalidate(declinesProvider)
     ..invalidate(questionsProvider);
 }

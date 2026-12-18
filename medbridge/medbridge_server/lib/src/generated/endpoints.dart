@@ -1051,6 +1051,75 @@ class Endpoints extends _is.EndpointDispatch {
                     params['state'],
                   ),
         ),
+        'decline': _is.MethodConnector(
+          name: 'decline',
+          params: {
+            'planItemId': _is.ParameterDescription(
+              name: 'planItemId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'reason': _is.ParameterDescription(
+              name: 'reason',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'note': _is.ParameterDescription(
+              name: 'note',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['schedule'] as _iywcnzta.ScheduleEndpoint).decline(
+                    session,
+                    params['planItemId'],
+                    params['reason'],
+                    note: params['note'],
+                  ),
+        ),
+        'undoDecline': _is.MethodConnector(
+          name: 'undoDecline',
+          params: {
+            'declineId': _is.ParameterDescription(
+              name: 'declineId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['schedule'] as _iywcnzta.ScheduleEndpoint)
+                  .undoDecline(
+                    session,
+                    params['declineId'],
+                  ),
+        ),
+        'declines': _is.MethodConnector(
+          name: 'declines',
+          params: {
+            'patientId': _is.ParameterDescription(
+              name: 'patientId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['schedule'] as _iywcnzta.ScheduleEndpoint)
+                  .declines(
+                    session,
+                    patientId: params['patientId'],
+                  ),
+        ),
       },
     );
   }

@@ -2,6 +2,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../core/access.dart';
 import '../generated/protocol.dart';
+import '../services/decline_service.dart';
 import '../services/plan_repository.dart';
 
 /// Daily schedule and adherence log (A10 `schedule`, F5).
@@ -74,5 +75,41 @@ class ScheduleEndpoint extends Endpoint {
     return existing == null
         ? DoseEvent.db.insertRow(session, event)
         : DoseEvent.db.updateRow(session, event);
+  }
+
+  /// F12: the patient says they don't plan to take [planItemId]. The plan is
+  /// unchanged; the care team gets a Question and caregivers an alert, and
+  /// the item's reminders stop. Patient only.
+  Future<MedDecline> decline(
+    Session session,
+    int planItemId,
+    String reason, {
+    String? note,
+  }) async {
+    final patient = await requireLink(session);
+    return DeclineService.decline(
+      session,
+      patient,
+      planItemId,
+      reason,
+      note: note,
+    );
+  }
+
+  /// F12: "I'll take it again". Reminders resume. Patient only.
+  Future<MedDecline> undoDecline(Session session, int declineId) async {
+    final patient = await requireLink(session);
+    return DeclineService.undo(session, patient, declineId);
+  }
+
+  /// Standing declines for the caller or a linked patient.
+  Future<List<MedDecline>> declines(Session session, {int? patientId}) async {
+    final patient = await requireLink(
+      session,
+      patientId: patientId,
+      roles: anyCareRole,
+    );
+    await audit(session, 'read', 'med_decline', patient.id!);
+    return DeclineService.active(session, patient.id!);
   }
 }

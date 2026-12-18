@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../core/adapters.dart';
 import '../generated/protocol.dart';
+import 'decline_service.dart';
 
 /// Reads plans and keeps dose schedules in step with them.
 abstract final class PlanRepository {
@@ -37,12 +38,16 @@ abstract final class PlanRepository {
 
   /// Rebuilds dose schedules from the plan: active, supported, non-PRN items
   /// get slots; everything else is deactivated, so Stop / Hold suspend
-  /// reminders immediately (F5).
+  /// reminders immediately (F5). An item the patient declined (F12) stays
+  /// inactive, so a later plan edit can't silently restart its reminders.
   static Future<void> syncSchedules(Session session, PlanView view) async {
     final corePlan = planToCore(view.plan, view.items);
     final reminders = {
       for (final r in core.reminderItems(corePlan)) r.itemId: r.slots,
     };
+    final declined = await DeclineService.declinedItemIds(session, {
+      for (final i in view.items) i.id!,
+    });
     for (final row in view.items) {
       final slots = reminders[row.itemKey];
       final sig = row.toCore().sig;
@@ -57,7 +62,7 @@ abstract final class PlanRepository {
           for (final s in slots ?? const <core.DoseSlot>[]) s.name,
         ]),
         prn: sig?.prn ?? false,
-        active: slots != null,
+        active: slots != null && !declined.contains(row.id),
         suspendedUntil: row.action == 'hold' ? row.holdUntil : null,
       );
       if (existing == null) {
